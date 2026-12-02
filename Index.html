@@ -1,0 +1,3228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MedTracker V1.0 — MBBS &amp; NEET PG Study OS</title>
+<style>
+  /* =========================================================================
+     MATERIAL 3 INSPIRED DESIGN TOKENS (LIGHT & DARK — 100% OFFLINE)
+     ========================================================================= */
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-2: #f0f3f8;
+    --surface-3: #e6ebf3;
+    --border: #e2e8f0;
+    --text: #151c28;
+    --text-muted: #5a677d;
+    --text-soft: #8592a6;
+
+    --primary: #3b6cf6;
+    --primary-soft: #e9f0ff;
+    --primary-text: #1e42b8;
+
+    --emerald: #109468;
+    --emerald-soft: #e6f7f0;
+    --amber: #c97a08;
+    --amber-soft: #fef5e5;
+    --rose: #d93f57;
+    --rose-soft: #fdecef;
+    --violet: #7450e8;
+    --violet-soft: #f1ecfe;
+    --teal: #0d8a96;
+    --teal-soft: #e5f7f8;
+
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --radius-pill: 999px;
+
+    --rail-w: 228px;
+    --bottom-h: 68px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0c111b;
+    --surface: #141b29;
+    --surface-2: #1c2536;
+    --surface-3: #253147;
+    --border: #263246;
+    --text: #ecf1f9;
+    --text-muted: #98a6be;
+    --text-soft: #6d7b93;
+
+    --primary: #6b93ff;
+    --primary-soft: rgba(107, 147, 255, 0.16);
+    --primary-text: #b7ccff;
+
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.14);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.14);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.15);
+    --violet: #a78bfa;
+    --violet-soft: rgba(167, 139, 250, 0.16);
+    --teal: #2dd4bf;
+    --teal-soft: rgba(45, 212, 191, 0.14);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    font-size: 14.5px;
+    overflow-x: hidden;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+  button { cursor: pointer; border: none; background: none; }
+
+  /* =========================================================================
+     APP SHELL — PHONE BOTTOM BAR / TABLET LEFT RAIL
+     ========================================================================= */
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  /* Left Navigation Rail (Tablet & Desktop >= 768px) */
+  .nav-rail {
+    display: none;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--rail-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 14px;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 40;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 8px 18px;
+  }
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--violet));
+    display: grid;
+    place-items: center;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(59, 108, 246, 0.28);
+  }
+  .brand-title { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  .rail-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .rail-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: background 0.16s, color 0.16s;
+    text-align: left;
+  }
+  .rail-btn:hover { background: var(--surface-2); color: var(--text); }
+  .rail-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+    font-weight: 600;
+  }
+  .rail-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Mobile Top Bar */
+  .mobile-header {
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-header .brand { padding: 0; }
+  .mobile-header .brand-icon { width: 32px; height: 32px; border-radius: 10px; }
+  .header-actions { display: flex; align-items: center; gap: 6px; }
+
+  /* Mobile Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    inset: auto 0 0 0;
+    height: var(--bottom-h);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+  }
+  .bottom-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 12px;
+  }
+  .bottom-btn .b-pill {
+    padding: 4px 16px;
+    border-radius: var(--radius-pill);
+    display: grid;
+    place-items: center;
+    transition: background 0.15s;
+  }
+  .bottom-btn.active { color: var(--primary-text); font-weight: 600; }
+  .bottom-btn.active .b-pill { background: var(--primary-soft); }
+
+  /* Main Content Wrapper */
+  .main-wrap {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .main-content {
+    width: 100%;
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 16px 14px calc(var(--bottom-h) + 26px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .nav-rail { display: flex; }
+    .mobile-header, .bottom-nav { display: none; }
+    .main-wrap { margin-left: var(--rail-w); }
+    .main-content { padding: 26px 28px 40px; gap: 20px; }
+  }
+
+  /* =========================================================================
+     UI COMPONENTS: CARDS, BUTTONS, CHIPS, INPUTS, PROGRESS
+     ========================================================================= */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .card-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .card-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 680px) {
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 13px;
+    transition: opacity 0.15s, background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-soft { background: var(--primary-soft); color: var(--primary-text); }
+  .btn-tonal { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-tonal:hover { background: var(--surface-3); }
+  .btn-emerald { background: var(--emerald); color: #fff; }
+  .btn-emerald-soft { background: var(--emerald-soft); color: var(--emerald); }
+  .btn-amber-soft { background: var(--amber-soft); color: var(--amber); }
+  .btn-rose-soft { background: var(--rose-soft); color: var(--rose); }
+  .btn-rose { background: var(--rose); color: #fff; }
+  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+  .btn-xs { padding: 4px 9px; font-size: 11.5px; border-radius: 8px; }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: inline-grid;
+    place-items: center;
+    color: var(--text-muted);
+    transition: background 0.15s, color 0.15s;
+  }
+  .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    font-weight: 500;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+  .chip:hover { color: var(--text); border-color: var(--border); }
+  .chip.active { background: var(--primary-soft); color: var(--primary-text); border-color: var(--primary); font-weight: 600; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-primary { background: var(--primary-soft); color: var(--primary-text); }
+  .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+  .badge-amber { background: var(--amber-soft); color: var(--amber); }
+  .badge-rose { background: var(--rose-soft); color: var(--rose); }
+  .badge-violet { background: var(--violet-soft); color: var(--violet); }
+  .badge-teal { background: var(--teal-soft); color: var(--teal); }
+  .badge-muted { background: var(--surface-2); color: var(--text-muted); }
+
+  .input, .select, .textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--primary);
+    background: var(--surface);
+  }
+  .textarea { resize: vertical; min-height: 80px; }
+  .label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+  .field { margin-bottom: 12px; }
+
+  /* Progress Bars */
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    background: var(--surface-2);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+    transition: width 0.3s ease;
+  }
+
+  /* Toggle Switch */
+  .switch-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .switch {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+  }
+  .switch.on { background: var(--primary); border-color: var(--primary); }
+  .switch.on::after { transform: translateX(18px); }
+
+  /* Countdown Banner */
+  .countdown-banner {
+    background: linear-gradient(135deg, #2b59e6, #6545d8);
+    color: #fff;
+    border-radius: var(--radius-md);
+    padding: 15px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 6px 20px rgba(59, 108, 246, 0.22);
+  }
+  .countdown-banner.survival {
+    background: linear-gradient(135deg, #c93b55, #b45309);
+    box-shadow: 0 6px 20px rgba(201, 59, 85, 0.22);
+  }
+  .countdown-days { font-size: 26px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+
+  /* Sleep Slider */
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: var(--surface-3);
+    border-radius: var(--radius-pill);
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--primary);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(59,108,246,0.35);
+  }
+
+  /* List rows */
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 13px;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+  }
+  .list-item + .list-item { margin-top: 8px; }
+
+  .check-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 2px solid var(--text-soft);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .check-circle.checked {
+    background: var(--emerald);
+    border-color: var(--emerald);
+    color: #fff;
+  }
+
+  /* Sub-tabs segmented control */
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 3px;
+    gap: 3px;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .seg-btn {
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Topic Row inside Syllabus */
+  .topic-row {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px 14px;
+    border-radius: 13px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  @media (min-width: 680px) {
+    .topic-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  /* Modals & Overlays */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 13, 24, 0.58);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .modal-lg { max-width: 680px; }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-body {
+    padding: 18px 20px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal-foot {
+    padding: 13px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* Freeze-Breaker Calm Overlay */
+  .freeze-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 120;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  .freeze-overlay.open { display: flex; }
+  .freeze-card {
+    max-width: 440px;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 28px 24px;
+    box-shadow: var(--shadow-md);
+  }
+  .timer-digits {
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    margin: 14px 0;
+  }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--text);
+    color: var(--surface);
+    padding: 10px 15px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+    animation: fadeSlide 0.22s ease;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SVG Chart Helpers */
+  .chart-wrap { width: 100%; overflow-x: auto; }
+  .muted { color: var(--text-muted); }
+  .soft { color: var(--text-soft); }
+  .fw-600 { font-weight: 600; }
+  .fw-700 { font-weight: 700; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .flex-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mt-1 { margin-top: 6px; }
+  .mt-2 { margin-top: 12px; }
+  .mt-3 { margin-top: 16px; }
+  .hidden { display: none !important; }
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- LEFT NAVIGATION RAIL (TABLET / DESKTOP) -->
+  <aside class="nav-rail" aria-label="Primary Navigation">
+    <div>
+      <div class="brand">
+        <div class="brand-icon" id="brand-logo-rail"></div>
+        <div>
+          <div class="brand-title">MedTracker</div>
+          <div class="brand-sub">V1.0 &middot; 3rd Prof &amp; NEET PG</div>
+        </div>
+      </div>
+      <nav class="rail-nav" id="rail-nav"></nav>
+    </div>
+    <div class="rail-footer">
+      <button class="rail-btn" onclick="toggleTheme()" id="rail-theme-btn"></button>
+      <button class="rail-btn" onclick="openSettings()">
+        <span id="ico-rail-settings"></span>
+        <span>Settings &amp; Sync</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main-wrap">
+    <!-- MOBILE TOP HEADER -->
+    <header class="mobile-header">
+      <div class="brand">
+        <div class="brand-icon" id="brand-logo-mobile"></div>
+        <div>
+          <div class="brand-title">MedTracker</div>
+          <div class="brand-sub" id="mobile-header-sub">V1.0 &middot; Offline OS</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="toggleTheme()" id="mobile-theme-btn" aria-label="Toggle Theme"></button>
+        <button class="icon-btn" onclick="openSettings()" id="mobile-settings-btn" aria-label="Settings"></button>
+      </div>
+    </header>
+
+    <!-- DYNAMIC VIEW CONTAINER -->
+    <main class="main-content" id="main-content"></main>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Mobile Navigation"></nav>
+  </div>
+</div>
+
+<!-- GENERIC MODAL SHELL -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal" id="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 class="card-title" id="modal-title">Modal</h3>
+      <button class="icon-btn" onclick="closeModal()" aria-label="Close" id="modal-close-btn"></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot hidden" id="modal-foot"></div>
+  </div>
+</div>
+
+<!-- FREEZE-BREAKER CALM OVERLAY -->
+<div class="freeze-overlay" id="freeze-overlay">
+  <div class="freeze-card">
+    <span class="badge badge-teal">Freeze-Breaker &middot; Zero Pressure</span>
+    <h2 style="margin-top:12px; font-size:20px;">Just one 15-minute starter.</h2>
+    <p class="muted" style="font-size:13px; margin-top:4px;">The rest of your syllabus is hidden right now. Only this single topic exists.</p>
+    <div id="freeze-task-box" style="margin:18px 0; padding:14px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); text-align:left;"></div>
+    <div class="timer-digits" id="freeze-timer-display">15:00</div>
+    <div class="flex-row" style="justify-content:center; gap:10px; margin-bottom:14px;">
+      <button class="btn btn-primary" id="freeze-start-btn" onclick="toggleFreezeTimer()">Start 15m Timer</button>
+      <button class="btn btn-tonal" onclick="resetFreezeTimer()">Reset</button>
+      <button class="btn btn-tonal" onclick="pickFreezeTask(true)">Swap Task</button>
+    </div>
+    <div class="flex-row" style="justify-content:center; gap:8px;">
+      <button class="btn btn-emerald" onclick="completeFreezeTask()">Mark Starter Done</button>
+      <button class="btn btn-tonal" onclick="closeFreezeBreaker()">Return to Today</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+/* ============================================================================
+   MEDTRACKER V1.0 — 100% OFFLINE SINGLE-FILE ARCHITECTURE
+   ============================================================================ */
+
+const STORAGE_KEY = 'medtracker_v1_0_offline_os';
+
+// Crisp Offline Inline SVG Icons
+const ICONS = {
+  pulse: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
+  today: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+  syllabus: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
+  exams: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+  insights: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`,
+  settings: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  moon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+  sun: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`,
+  close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+  check: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  flag: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`,
+  star: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  starFilled: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  bolt: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  lock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  back: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+  plus: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2"/></svg>`,
+  bell: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`
+};
+
+/* ============================================================================
+   UTILITIES (LOCAL TIMEZONE SAFE)
+   ============================================================================ */
+function toDateStr(d = new Date()) {
+  const yr = d.getFullYear();
+  const mo = String(d.getMonth() + 1).padStart(2, '0');
+  const dy = String(d.getDate()).padStart(2, '0');
+  return `${yr}-${mo}-${dy}`;
+}
+function addDaysStr(baseStr, delta) {
+  const [y, m, d] = baseStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + delta);
+  return toDateStr(dt);
+}
+function diffDays(fromStr, toStr) {
+  if (!fromStr || !toStr) return 0;
+  const [y1, m1, d1] = fromStr.split('-').map(Number);
+  const [y2, m2, d2] = toStr.split('-').map(Number);
+  return Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000);
+}
+function fmtShortDate(str) {
+  if (!str) return '—';
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+function uid(prefix = 'id') {
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function showToast(msg) {
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 2400);
+}
+
+/* ============================================================================
+   DEFAULT 19-SUBJECT SYLLABUS & REALISTIC DEMO SEED
+   ============================================================================ */
+function build19SubjectsSkeleton() {
+  return [
+    // 1st Prof — Default Dormant
+    { id: 'anat', name: 'Anatomy', short: 'Anat', prof: '1st Prof', lane: 'Dormant', color: '#6366f1', chapters: [] },
+    { id: 'phys', name: 'Physiology', short: 'Physio', prof: '1st Prof', lane: 'Dormant', color: '#0ea5e9', chapters: [] },
+    { id: 'bioc', name: 'Biochemistry', short: 'Biochem', prof: '1st Prof', lane: 'Dormant', color: '#10b981', chapters: [] },
+    // 2nd Prof — Default Keep-Alive Revision
+    { id: 'path', name: 'Pathology', short: 'Path', prof: '2nd Prof', lane: 'Keep-Alive', color: '#f59e0b', chapters: [] },
+    { id: 'phar', name: 'Pharmacology', short: 'Pharm', prof: '2nd Prof', lane: 'Keep-Alive', color: '#ec4899', chapters: [] },
+    { id: 'micr', name: 'Microbiology', short: 'Micro', prof: '2nd Prof', lane: 'Keep-Alive', color: '#8b5cf6', chapters: [] },
+    // 3rd Prof — Default Primary Focus
+    { id: 'psm', name: 'Community Medicine (PSM)', short: 'PSM', prof: '3rd Prof', lane: 'Primary Focus', color: '#3b6cf6', chapters: [] },
+    { id: 'fmt', name: 'Forensic Medicine & Toxicology', short: 'FMT', prof: '3rd Prof', lane: 'Primary Focus', color: '#d93f57', chapters: [] },
+    { id: 'ent', name: 'ENT (Otorhinolaryngology)', short: 'ENT', prof: '3rd Prof', lane: 'Primary Focus', color: '#0d8a96', chapters: [] },
+    { id: 'opht', name: 'Ophthalmology', short: 'Ophthal', prof: '3rd Prof', lane: 'Primary Focus', color: '#109468', chapters: [] },
+    // Final Prof — Default Clinical Postings
+    { id: 'med', name: 'General Medicine', short: 'Med', prof: 'Final Prof', lane: 'Clinical Postings', color: '#2563eb', chapters: [] },
+    { id: 'surg', name: 'General Surgery', short: 'Surg', prof: 'Final Prof', lane: 'Clinical Postings', color: '#dc2626', chapters: [] },
+    { id: 'obg', name: 'Obstetrics & Gynecology', short: 'OBG', prof: 'Final Prof', lane: 'Clinical Postings', color: '#db2777', chapters: [] },
+    { id: 'peds', name: 'Pediatrics', short: 'Peds', prof: 'Final Prof', lane: 'Clinical Postings', color: '#059669', chapters: [] },
+    { id: 'orth', name: 'Orthopedics', short: 'Ortho', prof: 'Final Prof', lane: 'Clinical Postings', color: '#d97706', chapters: [] },
+    { id: 'derm', name: 'Dermatology', short: 'Derm', prof: 'Final Prof', lane: 'Clinical Postings', color: '#7c3aed', chapters: [] },
+    { id: 'psyc', name: 'Psychiatry', short: 'Psych', prof: 'Final Prof', lane: 'Clinical Postings', color: '#4f46e5', chapters: [] },
+    { id: 'rad', name: 'Radiology', short: 'Radio', prof: 'Final Prof', lane: 'Clinical Postings', color: '#0284c7', chapters: [] },
+    { id: 'anes', name: 'Anesthesia', short: 'Anesth', prof: 'Final Prof', lane: 'Clinical Postings', color: '#64748b', chapters: [] }
+  ];
+}
+
+function makeTopic(title, opts = {}) {
+  return {
+    id: uid('top'),
+    title,
+    revisions: opts.revisions || 0,
+    lastDiff: opts.lastDiff || null, // 'Hard' | 'Medium' | 'Easy'
+    lastReviewed: opts.lastReviewed || null,
+    nextReview: opts.nextReview || null,
+    isPyq: Boolean(opts.isPyq),
+    paper: opts.paper || 'P1', // 'P1' | 'P2'
+    highYield: Boolean(opts.highYield),
+    volatile: Boolean(opts.volatile),
+    redFlags: opts.redFlags || [] // [{ id, date, source, why }]
+  };
+}
+
+function createInitialState(withDemo = true) {
+  const today = toDateStr();
+  const subjects = build19SubjectsSkeleton();
+  const byId = Object.fromEntries(subjects.map(s => [s.id, s]));
+
+  // Populate realistic Marrow-aligned chapters for 3rd Prof, 2nd Prof, and sample Final Prof postings
+  byId.psm.chapters = [
+    {
+      id: 'psm_ch1', name: 'Epidemiology & Screening',
+      topics: [
+        makeTopic('Study Designs (Cohort, Case-Control, RCT)', { isPyq: true, paper: 'P1', highYield: true, revisions: withDemo ? 2 : 0, lastDiff: withDemo ? 'Medium' : null, lastReviewed: withDemo ? addDaysStr(today, -6) : null, nextReview: withDemo ? addDaysStr(today, 1) : null }),
+        makeTopic('Screening Tests — Sensitivity, Specificity, PPV', { isPyq: true, paper: 'P1', highYield: true, volatile: withDemo, revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Hard' : null, lastReviewed: withDemo ? addDaysStr(today, -4) : null, nextReview: withDemo ? addDaysStr(today, -1) : null, redFlags: withDemo ? [{ id: uid('rf'), date: addDaysStr(today, -5), source: 'Marrow QB', why: 'Concept gap' }, { id: uid('rf'), date: addDaysStr(today, -2), source: 'PYQs', why: 'Misread' }] : [] }),
+        makeTopic('Epidemic Curves & Investigation of Epidemic', { isPyq: true, paper: 'P1', revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Medium' : null, lastReviewed: withDemo ? addDaysStr(today, -3) : null, nextReview: withDemo ? addDaysStr(today, 4) : null }),
+        makeTopic('Direct vs Indirect Standardization', { isPyq: false, paper: 'P1' })
+      ]
+    },
+    {
+      id: 'psm_ch2', name: 'National Health Programs & Demography',
+      topics: [
+        makeTopic('NTEP (TB) & Nikshay Guidelines', { isPyq: true, paper: 'P2', highYield: true, volatile: withDemo, revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Hard' : null, lastReviewed: withDemo ? addDaysStr(today, -3) : null, nextReview: withDemo ? today : null, redFlags: withDemo ? [{ id: uid('rf'), date: addDaysStr(today, -3), source: 'Marrow QB', why: 'Forgot' }] : [] }),
+        makeTopic('National Immunization Schedule & Cold Chain', { isPyq: true, paper: 'P2', highYield: true, volatile: withDemo, revisions: withDemo ? 3 : 0, lastDiff: withDemo ? 'Easy' : null, lastReviewed: withDemo ? addDaysStr(today, -5) : null, nextReview: withDemo ? addDaysStr(today, 10) : null }),
+        makeTopic('Maternal & Child Health Indicators (MMR, IMR)', { isPyq: true, paper: 'P2', revisions: 0 }),
+        makeTopic('Biomedical Waste Management Color Coding', { isPyq: true, paper: 'P1', highYield: true, revisions: withDemo ? 2 : 0, lastDiff: withDemo ? 'Easy' : null, lastReviewed: withDemo ? addDaysStr(today, -8) : null, nextReview: withDemo ? addDaysStr(today, 7) : null })
+      ]
+    },
+    {
+      id: 'psm_ch3', name: 'Biostatistics & Nutrition',
+      topics: [
+        makeTopic('Tests of Significance (Chi-Square, t-test, ANOVA)', { isPyq: true, paper: 'P1', highYield: true, revisions: 0, redFlags: withDemo ? [{ id: uid('rf'), date: addDaysStr(today, -4), source: 'Marrow QB', why: "Don't know concept yet" }] : [] }),
+        makeTopic('Protein Energy Malnutrition & Vitamin A Prophylaxis', { isPyq: true, paper: 'P1', revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Medium' : null, lastReviewed: withDemo ? addDaysStr(today, -7) : null, nextReview: withDemo ? today : null })
+      ]
+    }
+  ];
+
+  byId.fmt.chapters = [
+    {
+      id: 'fmt_ch1', name: 'Forensic Thanatology & Injuries',
+      topics: [
+        makeTopic('Rigor Mortis, Postmortem Lividity & Time Since Death', { isPyq: true, paper: 'P1', highYield: true, revisions: withDemo ? 2 : 0, lastDiff: withDemo ? 'Easy' : null, lastReviewed: withDemo ? addDaysStr(today, -4) : null, nextReview: withDemo ? addDaysStr(today, 11) : null }),
+        makeTopic('Firearm Injuries & Range of Firing', { isPyq: true, paper: 'P1', highYield: true, volatile: withDemo, revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Hard' : null, lastReviewed: withDemo ? addDaysStr(today, -4) : null, nextReview: withDemo ? addDaysStr(today, -1) : null, redFlags: withDemo ? [{ id: uid('rf'), date: addDaysStr(today, -6), source: 'PYQs', why: 'Forgot' }, { id: uid('rf'), date: addDaysStr(today, -1), source: 'Marrow QB', why: 'Silly mistake' }] : [] }),
+        makeTopic('Hanging vs Strangulation & Drowning Signs', { isPyq: true, paper: 'P1', highYield: true, revisions: 0 })
+      ]
+    },
+    {
+      id: 'fmt_ch2', name: 'Toxicology & Medical Jurisprudence',
+      topics: [
+        makeTopic('Organophosphorus & Aluminium Phosphide Poisoning', { isPyq: true, paper: 'P1', highYield: true, volatile: withDemo, revisions: withDemo ? 2 : 0, lastDiff: withDemo ? 'Medium' : null, lastReviewed: withDemo ? addDaysStr(today, -7) : null, nextReview: withDemo ? today : null }),
+        makeTopic('Heavy Metal Poisoning (Arsenic, Lead, Mercury)', { isPyq: true, paper: 'P1', revisions: 0 }),
+        makeTopic('BNS / Legal Procedures, Inquest & Dying Declaration', { isPyq: true, paper: 'P1', highYield: true, revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Medium' : null, lastReviewed: withDemo ? addDaysStr(today, -2) : null, nextReview: withDemo ? addDaysStr(today, 5) : null }),
+        makeTopic('Rare Plant Alkaloids (Niche PG)', { isPyq: false, paper: 'P1' })
+      ]
+    }
+  ];
+
+  byId.ent.chapters = [
+    {
+      id: 'ent_ch1', name: 'Ear (Otology)',
+      topics: [
+        makeTopic('CSOM (Safe vs Unsafe) & Cholesteatoma', { isPyq: true, paper: 'P1', highYield: true, revisions: withDemo ? 2 : 0, lastDiff: withDemo ? 'Medium' : null, lastReviewed: withDemo ? addDaysStr(today, -5) : null, nextReview: withDemo ? addDaysStr(today, 2) : null }),
+        makeTopic('Otosclerosis & Meniere Disease', { isPyq: true, paper: 'P1', highYield: true, revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Hard' : null, lastReviewed: withDemo ? addDaysStr(today, -4) : null, nextReview: withDemo ? addDaysStr(today, -1) : null }),
+        makeTopic('Tuning Fork Tests & Pure Tone Audiometry', { isPyq: true, paper: 'P1', volatile: withDemo, revisions: withDemo ? 3 : 0, lastDiff: withDemo ? 'Easy' : null, lastReviewed: withDemo ? addDaysStr(today, -3) : null, nextReview: withDemo ? addDaysStr(today, 12) : null })
+      ]
+    },
+    {
+      id: 'ent_ch2', name: 'Nose, Pharynx & Larynx',
+      topics: [
+        makeTopic('Epistaxis Management & Juvenile Nasopharyngeal Angiofibroma', { isPyq: true, paper: 'P1', highYield: true, revisions: 0 }),
+        makeTopic('Vocal Cord Palsy & Stridor / Tracheostomy', { isPyq: true, paper: 'P1', highYield: true, revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Medium' : null, lastReviewed: withDemo ? addDaysStr(today, -6) : null, nextReview: withDemo ? addDaysStr(today, 1) : null }),
+        makeTopic('Lateral Skull Base Approaches', { isPyq: false, paper: 'P1' })
+      ]
+    }
+  ];
+
+  byId.opht.chapters = [
+    {
+      id: 'opht_ch1', name: 'Cornea, Lens & Glaucoma',
+      topics: [
+        makeTopic('Corneal Ulcer (Bacterial vs Fungal) & Keratitis', { isPyq: true, paper: 'P1', highYield: true, revisions: withDemo ? 2 : 0, lastDiff: withDemo ? 'Easy' : null, lastReviewed: withDemo ? addDaysStr(today, -6) : null, nextReview: withDemo ? addDaysStr(today, 9) : null }),
+        makeTopic('Senile Cataract & Phacoemulsification Complications', { isPyq: true, paper: 'P1', highYield: true, revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Medium' : null, lastReviewed: withDemo ? addDaysStr(today, -5) : null, nextReview: withDemo ? addDaysStr(today, 2) : null }),
+        makeTopic('Primary Open Angle vs Angle Closure Glaucoma', { isPyq: true, paper: 'P1', highYield: true, volatile: withDemo, revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Hard' : null, lastReviewed: withDemo ? addDaysStr(today, -3) : null, nextReview: withDemo ? today : null, redFlags: withDemo ? [{ id: uid('rf'), date: addDaysStr(today, -3), source: 'Marrow QB', why: 'Concept gap' }, { id: uid('rf'), date: addDaysStr(today, -1), source: 'Marrow QB', why: 'Forgot' }] : [] })
+      ]
+    },
+    {
+      id: 'opht_ch2', name: 'Retina, Uvea & Neuro-Ophthalmology',
+      topics: [
+        makeTopic('Diabetic Retinopathy & Retinoblastoma', { isPyq: true, paper: 'P1', highYield: true, revisions: 0 }),
+        makeTopic('Visual Pathway Lesions & Pupillary Reflexes', { isPyq: true, paper: 'P1', revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Medium' : null, lastReviewed: withDemo ? addDaysStr(today, -8) : null, nextReview: withDemo ? addDaysStr(today, -1) : null })
+      ]
+    }
+  ];
+
+  // 2nd Prof Keep-Alive subjects
+  byId.path.chapters = [
+    {
+      id: 'path_ch1', name: 'General Pathology & Hematology',
+      topics: [
+        makeTopic('Cell Injury, Necrosis vs Apoptosis & Amyloidosis', { isPyq: true, paper: 'P1', highYield: true, revisions: withDemo ? 3 : 0, lastDiff: withDemo ? 'Easy' : null, lastReviewed: withDemo ? addDaysStr(today, -10) : null, nextReview: withDemo ? addDaysStr(today, 5) : null }),
+        makeTopic('Acute & Chronic Inflammation Mediators', { isPyq: true, paper: 'P1', revisions: withDemo ? 2 : 0, lastDiff: withDemo ? 'Medium' : null, lastReviewed: withDemo ? addDaysStr(today, -8) : null, nextReview: withDemo ? addDaysStr(today, -1) : null }),
+        makeTopic('Microcytic & Megaloblastic Anemias + Leukemias', { isPyq: true, paper: 'P1', highYield: true, volatile: withDemo, revisions: withDemo ? 2 : 0, lastDiff: withDemo ? 'Hard' : null, lastReviewed: withDemo ? addDaysStr(today, -4) : null, nextReview: withDemo ? addDaysStr(today, -1) : null, redFlags: withDemo ? [{ id: uid('rf'), date: addDaysStr(today, -7), source: 'Marrow QB', why: 'Forgot' }] : [] })
+      ]
+    }
+  ];
+
+  byId.phar.chapters = [
+    {
+      id: 'phar_ch1', name: 'ANS, CVS & Antimicrobials',
+      topics: [
+        makeTopic('Cholinergic & Adrenergic Drugs', { isPyq: true, paper: 'P1', highYield: true, volatile: withDemo, revisions: withDemo ? 2 : 0, lastDiff: withDemo ? 'Hard' : null, lastReviewed: withDemo ? addDaysStr(today, -4) : null, nextReview: withDemo ? addDaysStr(today, -1) : null, redFlags: withDemo ? [{ id: uid('rf'), date: addDaysStr(today, -9), source: 'Marrow QB', why: 'Forgot' }, { id: uid('rf'), date: addDaysStr(today, -2), source: 'Marrow QB', why: 'Silly mistake' }] : [] }),
+        makeTopic('Antihypertensives & Heart Failure Drugs', { isPyq: true, paper: 'P1', revisions: withDemo ? 2 : 0, lastDiff: withDemo ? 'Medium' : null, lastReviewed: withDemo ? addDaysStr(today, -6) : null, nextReview: withDemo ? addDaysStr(today, 1) : null }),
+        makeTopic('Beta-Lactams & Antitubercular Drugs', { isPyq: true, paper: 'P2', highYield: true, revisions: withDemo ? 3 : 0, lastDiff: withDemo ? 'Easy' : null, lastReviewed: withDemo ? addDaysStr(today, -12) : null, nextReview: withDemo ? addDaysStr(today, 3) : null })
+      ]
+    }
+  ];
+
+  byId.micr.chapters = [
+    {
+      id: 'micr_ch1', name: 'Immunology & Systemic Bacteriology',
+      topics: [
+        makeTopic('Hypersensitivity Reactions & Sterilization', { isPyq: true, paper: 'P1', highYield: true, revisions: withDemo ? 2 : 0, lastDiff: withDemo ? 'Easy' : null, lastReviewed: withDemo ? addDaysStr(today, -9) : null, nextReview: withDemo ? addDaysStr(today, 6) : null }),
+        makeTopic('Mycobacterium, Salmonella & Hospital-Acquired Infections', { isPyq: true, paper: 'P2', highYield: true, revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Medium' : null, lastReviewed: withDemo ? addDaysStr(today, -8) : null, nextReview: withDemo ? addDaysStr(today, -1) : null })
+      ]
+    }
+  ];
+
+  // Final Prof Clinical Postings starter topics
+  byId.med.chapters = [
+    { id: 'med_ch1', name: 'Ward Posting Essentials', topics: [makeTopic('Acute Coronary Syndrome & ECG Basics', { isPyq: true, paper: 'P1', revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Medium' : null, lastReviewed: withDemo ? addDaysStr(today, -4) : null, nextReview: withDemo ? addDaysStr(today, 10) : null }), makeTopic('Approach to Pleural Effusion & Pneumonia', { isPyq: true, paper: 'P1' })] }
+  ];
+  byId.surg.chapters = [
+    { id: 'surg_ch1', name: 'Surgery Ward Cases', topics: [makeTopic('Inguinal Hernia & Hydrocele Examination', { isPyq: true, paper: 'P1', revisions: withDemo ? 1 : 0, lastDiff: withDemo ? 'Easy' : null, lastReviewed: withDemo ? addDaysStr(today, -3) : null, nextReview: withDemo ? addDaysStr(today, 12) : null }), makeTopic('Thyroid Swelling & Breast Lump Workup', { isPyq: true, paper: 'P1' })] }
+  ];
+
+  // Daily Logs (14-day realistic history + 60-day heatmap output)
+  const dailyLogs = {};
+  if (withDemo) {
+    const sleepPattern = [6.5, 5.5, 7.0, 6.0, 7.5, 5.0, 6.5, 7.0, 6.0, 5.5, 7.5, 8.0, 6.5, 6.0];
+    const energyPattern = ['Normal', 'Low', 'High', 'Normal', 'High', 'Low', 'Normal', 'High', 'Normal', 'Low', 'High', 'High', 'Normal', 'Normal'];
+    for (let i = 45; i >= 1; i--) {
+      const ds = addDaysStr(today, -i);
+      const active = (i % 5 !== 0);
+      const rev = active ? ((i * 7) % 4) + 1 : 0;
+      const pyq = active ? Math.min(rev, (i % 3)) : 0;
+      const hab = active ? ((i % 3) + 1) : 1;
+      dailyLogs[ds] = {
+        sleep: i <= 14 ? sleepPattern[14 - i] : null,
+        energy: i <= 14 ? energyPattern[14 - i] : null,
+        revisionsDone: rev,
+        pyqsDone: pyq,
+        memoryDone: hab >= 1,
+        bookDone: hab >= 2,
+        customHabitDone: hab >= 3
+      };
+    }
+    dailyLogs[today] = {
+      sleep: 6.5,
+      energy: 'Normal',
+      revisionsDone: 1,
+      pyqsDone: 1,
+      memoryDone: false,
+      bookDone: false,
+      customHabitDone: false
+    };
+  }
+
+  // Upcoming SA (in 11 days -> triggers 15d SA Countdown & Survival Mode) and Prof (in 28 days -> triggers 30d Prof Countdown)
+  const exams = [
+    {
+      id: 'exam_sa',
+      name: '3rd Prof SA-2 (Sent-Up)',
+      type: 'SA',
+      papers: [
+        { id: uid('pap'), label: 'PSM & FMT Combined', date: addDaysStr(today, 11) },
+        { id: uid('pap'), label: 'ENT & Ophthalmology', date: addDaysStr(today, 13) }
+      ],
+      subjectIds: ['psm', 'fmt', 'ent', 'opht']
+    },
+    {
+      id: 'exam_prof',
+      name: '3rd Prof University Exam',
+      type: 'Prof',
+      papers: [
+        { id: uid('pap'), label: 'PSM Paper 1', date: addDaysStr(today, 28) },
+        { id: uid('pap'), label: 'PSM Paper 2', date: addDaysStr(today, 30) },
+        { id: uid('pap'), label: 'FMT Paper', date: addDaysStr(today, 32) },
+        { id: uid('pap'), label: 'ENT Paper', date: addDaysStr(today, 34) },
+        { id: uid('pap'), label: 'Ophthalmology Paper', date: addDaysStr(today, 36) }
+      ],
+      subjectIds: ['psm', 'fmt', 'ent', 'opht']
+    }
+  ];
+
+  // Sample Grand Tests
+  const grandTests = withDemo ? [
+    { id: uid('gt'), date: addDaysStr(today, -65), source: 'Marrow GT', total: 200, correct: 96, wrong: 68, score: 316 },
+    { id: uid('gt'), date: addDaysStr(today, -45), source: 'Marrow GT', total: 200, correct: 108, wrong: 62, score: 370 },
+    { id: uid('gt'), date: addDaysStr(today, -24), source: 'Marrow GT', total: 200, correct: 117, wrong: 54, score: 414 },
+    { id: uid('gt'), date: addDaysStr(today, -7), source: 'Marrow GT', total: 200, correct: 126, wrong: 49, score: 455 }
+  ] : [];
+
+  return {
+    version: '1.0',
+    theme: 'light',
+    profFocusSwitch: false,
+    subjects,
+    sources: ['Marrow QB', 'PYQs', 'Custom Module'],
+    whyTags: ['Concept gap', 'Misread', 'Forgot', 'Silly mistake', "Don't know concept yet"],
+    exams,
+    targetPlan: {
+      startDate: addDaysStr(today, -10),
+      targetDate: addDaysStr(today, 25),
+      plannedPerDay: 2.0,
+      baselineCompleted: withDemo ? 12 : 0
+    },
+    grandTests,
+    dailyLogs,
+    starterTasks: withDemo ? [
+      { id: uid('st'), text: 'Revise PSM Screening Tests (Repeat Offender)', done: false },
+      { id: uid('st'), text: 'Complete FMT Firearm Injuries PYQ', done: false }
+    ] : [],
+    book: {
+      title: withDemo ? 'Atomic Habits' : '',
+      totalPages: withDemo ? 320 : 250,
+      currentPage: withDemo ? 115 : 0,
+      dailyGoal: 15
+    },
+    customHabit: { title: '15-min Walk / Stretching' },
+    parkingLot: withDemo ? [
+      { id: uid('pk'), text: 'Check rapid revision PSM formulas PDF from seniors', addedDate: addDaysStr(today, -4) },
+      { id: uid('pk'), text: 'Look up ENT audiogram chart summary video', addedDate: addDaysStr(today, -9) }
+    ] : [],
+    parkingUnlockedOnce: false,
+    resetHistory: withDemo ? [
+      { id: uid('rs'), date: addDaysStr(today, -7), stuckToBase: true, note: 'Stuck to Marrow + PYQs' }
+    ] : [],
+    lastResetDate: withDemo ? addDaysStr(today, -7) : today,
+    settings: {
+      saCountdownDays: 15,
+      profCountdownDays: 30,
+      resetFrequencyDays: 7, // 7 or 15
+      intervals: { Hard: 3, Medium: 7, Easy: 15 },
+      autoPurgeParking21d: true,
+      deviceNotificationsOn: true,
+      notifications: [
+        { id: 'n_morn', label: 'Morning Check-In', time: '06:00', enabled: true, collegeDaysOnly: false, rule: 'Skips if sleep/energy already logged today', desc: 'Sleep slider + Energy tap + Starter tasks' },
+        { id: 'n_post', label: 'Post-Posting Cue', time: '12:45', enabled: true, collegeDaysOnly: true, rule: 'College/posting days only (Mon–Sat)', desc: 'Tick off Final Prof clinical postings & preview 3rd Prof' },
+        { id: 'n_rev', label: 'Revision & Keep-Alive', time: '17:00', enabled: true, collegeDaysOnly: false, rule: 'Cancels if today\'s revision queue is cleared', desc: 'Due spaced revisions & 2nd Prof Keep-Alive Red Flags' },
+        { id: 'n_zero', label: 'Zero-Day Freeze Rescue', time: '20:00', enabled: true, collegeDaysOnly: false, rule: 'Silent if any output is logged today', desc: '1-tap launch into 15-min Freeze-Breaker' },
+        { id: 'n_hab', label: 'Personal Growth Nudge', time: '21:30', enabled: true, collegeDaysOnly: false, rule: 'Cancels if all 3 habits are done', desc: 'Unchecked Memory, Book Pages, or Custom Habit' },
+        { id: 'n_night', label: 'Night Launchpad', time: '23:00', enabled: true, collegeDaysOnly: false, rule: 'Cancels if tomorrow\'s starter tasks are set', desc: 'Pick tomorrow\'s 1–2 non-negotiable tasks + Reset Card' }
+      ],
+      customReminders: [
+        { id: uid('cr'), label: 'Sunday Grand Test Review', time: '10:00', enabled: false }
+      ]
+    }
+  };
+}
+
+let state = loadState();
+let ui = {
+  tab: 'today',
+  syllabusSub: 'subjects', // 'subjects' | 'redflags' | 'volatile'
+  laneFilter: 'Primary Focus', // 'Primary Focus' | 'Keep-Alive' | 'Clinical Postings' | 'All'
+  dormantOpen: false,
+  selectedSubjectId: null,
+  rfFilterSub: 'All',
+  rfFilterSource: 'All',
+  rfFilterWhy: 'All',
+  rfOnlyRepeat: false,
+  volFilterSub: 'All',
+  examsSub: 'readiness', // 'readiness' | 'gt'
+  freezeTask: null,
+  freezeSec: 900,
+  freezeRunning: false,
+  freezeTimerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.subjects && parsed.settings) {
+        // Auto-purge untouched parking lot items > 21 days if enabled
+        if (parsed.settings.autoPurgeParking21d && Array.isArray(parsed.parkingLot)) {
+          const today = toDateStr();
+          parsed.parkingLot = parsed.parkingLot.filter(it => diffDays(it.addedDate, today) <= 21);
+        }
+        return parsed;
+      }
+    }
+  } catch (e) {
+    console.warn('Storage load error, resetting state:', e);
+  }
+  const fresh = createInitialState(true);
+  saveState(fresh);
+  return fresh;
+}
+
+function saveState(s = state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  } catch (e) {
+    showToast('Could not save to local storage.');
+  }
+}
+
+function getTodayLog() {
+  const t = toDateStr();
+  if (!state.dailyLogs[t]) {
+    state.dailyLogs[t] = { sleep: null, energy: null, revisionsDone: 0, pyqsDone: 0, memoryDone: false, bookDone: false, customHabitDone: false };
+  }
+  return state.dailyLogs[t];
+}
+
+function allTopicsFlat() {
+  const arr = [];
+  state.subjects.forEach(sub => {
+    sub.chapters.forEach(ch => {
+      ch.topics.forEach(top => {
+        arr.push({ sub, ch, top });
+      });
+    });
+  });
+  return arr;
+}
+
+/* ============================================================================
+   EXAM PHASE, COUNTDOWN & BACKLOG DEBT CALCULATIONS
+   ============================================================================ */
+function getActiveCountdownInfo() {
+  const today = toDateStr();
+  const candidates = [];
+
+  state.exams.forEach(ex => {
+    const upcomingPapers = (ex.papers || [])
+      .filter(p => p.date && diffDays(today, p.date) >= 0)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    if (!upcomingPapers.length) return;
+    const nextPaper = upcomingPapers[0];
+    const daysLeft = diffDays(today, nextPaper.date);
+    const cutoff = ex.type === 'SA' ? state.settings.saCountdownDays : state.settings.profCountdownDays;
+    candidates.push({ exam: ex, nextPaper, daysLeft, cutoff, withinWindow: daysLeft <= cutoff });
+  });
+
+  candidates.sort((a, b) => a.daysLeft - b.daysLeft);
+  const nearest = candidates[0] || null;
+  if (!nearest) return { active: false, phase: 'Build Mode', survival: false };
+
+  let phase = 'Build Mode';
+  let survival = false;
+  if (nearest.daysLeft <= nearest.cutoff) {
+    phase = nearest.exam.type === 'SA' ? 'SA Survival Mode' : 'Prof Survival Mode';
+    survival = true;
+  } else if (nearest.daysLeft <= nearest.cutoff + 15) {
+    phase = 'Consolidation Mode';
+  }
+
+  return {
+    active: nearest.withinWindow,
+    phase,
+    survival,
+    exam: nearest.exam,
+    nextPaper: nearest.nextPaper,
+    daysLeft: nearest.daysLeft
+  };
+}
+
+function getTargetPaceAndBacklog() {
+  const today = toDateStr();
+  const plan = state.targetPlan;
+  const primaryTopics = allTopicsFlat().filter(x => x.sub.lane === 'Primary Focus' && (!state.profFocusSwitch || x.top.isPyq));
+  const total = primaryTopics.length;
+  const done = primaryTopics.filter(x => x.top.revisions >= 1).length;
+  const remaining = Math.max(0, total - done);
+
+  const daysLeft = Math.max(1, diffDays(today, plan.targetDate));
+  const daysElapsed = Math.max(0, diffDays(plan.startDate, today));
+  const adjustedPace = Number((remaining / daysLeft).toFixed(1));
+
+  // Expected done by today based on original planned pace
+  const expectedDone = Math.min(total, Math.round(daysElapsed * (plan.plannedPerDay || 1.5)));
+  const backlogDebt = Math.max(0, expectedDone - done);
+
+  return { total, done, remaining, daysLeft, adjustedPace, backlogDebt };
+}
+
+function getDueRevisions() {
+  const today = toDateStr();
+  const countdown = getActiveCountdownInfo();
+  const todayLog = getTodayLog();
+  const flat = allTopicsFlat().filter(({ sub }) => sub.lane === 'Primary Focus' || sub.lane === 'Keep-Alive');
+
+  const due = flat.filter(({ sub, top }) => {
+    const isRepeat = top.redFlags.length >= 2;
+    const isOverdue = top.nextReview && top.nextReview <= today;
+    const isUnstartedPrimary = sub.lane === 'Primary Focus' && top.revisions === 0 && (top.isPyq || !state.profFocusSwitch);
+    if (state.profFocusSwitch && !top.isPyq && !isRepeat) return false;
+    return isOverdue || isRepeat || isUnstartedPrimary;
+  });
+
+  // Priority score: Repeat Offender (+100) > Hard (+45) > Primary Focus (+30) > PYQ in Survival (+25) > Overdue days
+  due.sort((a, b) => {
+    const score = ({ sub, top }) => {
+      let s = 0;
+      if (top.redFlags.length >= 2) s += 100;
+      if (top.lastDiff === 'Hard') s += 45;
+      if (sub.lane === 'Primary Focus') s += 30;
+      if (countdown.survival && top.isPyq) s += 25;
+      if (top.nextReview && top.nextReview <= today) s += Math.min(20, diffDays(top.nextReview, today) * 3);
+      return s;
+    };
+    return score(b) - score(a);
+  });
+
+  const isLowEnergy = todayLog.energy === 'Low';
+  const cap = isLowEnergy ? 3 : 8;
+  return { items: due.slice(0, cap), totalDue: due.length, cappedByLowEnergy: isLowEnergy && due.length > 3 };
+}
+
+function isResetCardDue() {
+  const today = toDateStr();
+  return diffDays(state.lastResetDate || today, today) >= (state.settings.resetFrequencyDays || 7);
+}
+
+/* ============================================================================
+   CORE MUTATIONS (ZERO-TYPING ACTIONS)
+   ============================================================================ */
+function rateTopic(subId, chId, topId, diff) {
+  const sub = state.subjects.find(s => s.id === subId);
+  const ch = sub?.chapters.find(c => c.id === chId);
+  const top = ch?.topics.find(t => t.id === topId);
+  if (!top) return;
+
+  const today = toDateStr();
+  const interval = state.settings.intervals[diff] || (diff === 'Hard' ? 3 : diff === 'Medium' ? 7 : 15);
+  top.revisions = (top.revisions || 0) + 1;
+  top.lastDiff = diff;
+  top.lastReviewed = today;
+  top.nextReview = addDaysStr(today, interval);
+
+  const log = getTodayLog();
+  log.revisionsDone = (log.revisionsDone || 0) + 1;
+  if (top.isPyq) log.pyqsDone = (log.pyqsDone || 0) + 1;
+
+  saveState();
+  showToast(`${top.title.slice(0, 28)}... -> R${top.revisions} (${diff}, next in ${interval}d)`);
+  render();
+}
+
+function toggleTopicPyq(subId, chId, topId) {
+  const top = findTopic(subId, chId, topId);
+  if (!top) return;
+  top.isPyq = !top.isPyq;
+  saveState();
+  render();
+}
+function cycleTopicPaper(subId, chId, topId) {
+  const top = findTopic(subId, chId, topId);
+  if (!top) return;
+  top.paper = top.paper === 'P1' ? 'P2' : 'P1';
+  saveState();
+  render();
+}
+function toggleTopicHY(subId, chId, topId) {
+  const top = findTopic(subId, chId, topId);
+  if (!top) return;
+  top.highYield = !top.highYield;
+  saveState();
+  render();
+}
+function toggleTopicVolatile(subId, chId, topId) {
+  const top = findTopic(subId, chId, topId);
+  if (!top) return;
+  top.volatile = !top.volatile;
+  saveState();
+  showToast(top.volatile ? 'Pinned to Last-48h Volatile List' : 'Removed from Volatile List');
+  render();
+}
+
+function findTopic(subId, chId, topId) {
+  return state.subjects.find(s => s.id === subId)?.chapters.find(c => c.id === chId)?.topics.find(t => t.id === topId);
+}
+
+/* ============================================================================
+   NAVIGATION & SHELL RENDERING
+   ============================================================================ */
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme || 'light');
+  const isDark = state.theme === 'dark';
+  const railThemeBtn = document.getElementById('rail-theme-btn');
+  const mobThemeBtn = document.getElementById('mobile-theme-btn');
+  if (railThemeBtn) railThemeBtn.innerHTML = `${isDark ? ICONS.sun : ICONS.moon}<span>${isDark ? 'Light Mode' : 'Dark Mode'}</span>`;
+  if (mobThemeBtn) mobThemeBtn.innerHTML = isDark ? ICONS.sun : ICONS.moon;
+}
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  saveState();
+  applyTheme();
+  if (ui.tab === 'insights' || ui.tab === 'exams') render();
+}
+
+function setTab(tab) {
+  ui.tab = tab;
+  if (tab !== 'syllabus') ui.selectedSubjectId = null;
+  renderNav();
+  render();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function renderNav() {
+  const items = [
+    { id: 'today', label: 'Today', icon: ICONS.today },
+    { id: 'syllabus', label: 'Syllabus', icon: ICONS.syllabus },
+    { id: 'exams', label: 'Exams', icon: ICONS.exams },
+    { id: 'insights', label: 'Insights', icon: ICONS.insights }
+  ];
+
+  document.getElementById('rail-nav').innerHTML = items.map(it => `
+    <button class="rail-btn ${ui.tab === it.id ? 'active' : ''}" onclick="setTab('${it.id}')">
+      ${it.icon}<span>${it.label}</span>
+    </button>
+  `).join('');
+
+  document.getElementById('bottom-nav').innerHTML = items.map(it => `
+    <button class="bottom-btn ${ui.tab === it.id ? 'active' : ''}" onclick="setTab('${it.id}')">
+      <span class="b-pill">${it.icon}</span>
+      <span>${it.label}</span>
+    </button>
+  `).join('');
+}
+
+function render() {
+  const el = document.getElementById('main-content');
+  if (ui.tab === 'today') el.innerHTML = renderTodayView();
+  else if (ui.tab === 'syllabus') el.innerHTML = renderSyllabusView();
+  else if (ui.tab === 'exams') el.innerHTML = renderExamsView();
+  else if (ui.tab === 'insights') el.innerHTML = renderInsightsView();
+}
+
+/* ============================================================================
+   TAB 1: TODAY COMMAND CENTRE
+   ============================================================================ */
+function renderTodayView() {
+  const today = toDateStr();
+  const log = getTodayLog();
+  const cd = getActiveCountdownInfo();
+  const due = getDueRevisions();
+  const resetDue = isResetCardDue();
+  const dateLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  const sleepVal = log.sleep ?? 7.0;
+
+  // Smart Book math
+  const book = state.book;
+  const pagesLeft = Math.max(0, (book.totalPages || 0) - (book.currentPage || 0));
+  const estDays = book.dailyGoal > 0 ? Math.ceil(pagesLeft / book.dailyGoal) : 0;
+  const estFinish = estDays > 0 ? fmtShortDate(addDaysStr(today, estDays)) : 'Finished!';
+  const bookPct = book.totalPages > 0 ? Math.min(100, Math.round((book.currentPage / book.totalPages) * 100)) : 0;
+
+  const parkingLocked = cd.survival && !state.parkingUnlockedOnce;
+
+  return `
+    <!-- Top Calm Header -->
+    <div class="flex-between" style="flex-wrap:wrap;">
+      <div>
+        <h1 style="font-size:21px; font-weight:800; letter-spacing:-0.02em;">Today Command Centre</h1>
+        <p class="muted" style="font-size:13px;">${esc(dateLabel)} &middot; <span class="fw-600">${log.revisionsDone || 0}</span> revisions &middot; <span class="fw-600">${log.pyqsDone || 0}</span> PYQs cleared today</p>
+      </div>
+      <div class="flex-row">
+        <button class="btn btn-amber-soft btn-sm" onclick="openFreezeBreaker()">${ICONS.bolt} I'm Stuck</button>
+        <button class="btn btn-soft btn-sm" onclick="openNightLaunchpad()">Night Launchpad</button>
+      </div>
+    </div>
+
+    <!-- Auto-Activating Exam Countdown Banner (SA <=15d or Prof <=30d) -->
+    ${cd.active ? `
+      <div class="countdown-banner ${cd.survival ? 'survival' : ''}">
+        <div>
+          <div class="flex-row" style="gap:6px;">
+            <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;">${esc(cd.phase)}</span>
+            <span style="font-size:12px; opacity:0.9;">${esc(cd.exam.name)}</span>
+          </div>
+          <div style="font-size:15px; font-weight:700; margin-top:5px;">Next Paper: ${esc(cd.nextPaper.label)} (${fmtShortDate(cd.nextPaper.date)})</div>
+        </div>
+        <div class="flex-row" style="gap:14px;">
+          <div style="text-align:right;">
+            <div class="countdown-days">${cd.daysLeft}d</div>
+            <div style="font-size:11px; opacity:0.85;">remaining</div>
+          </div>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.22); color:#fff;" onclick="toggleProfFocusFromBanner()">
+            ${state.profFocusSwitch ? 'Prof Focus: ON' : 'Enable Prof Focus'}
+          </button>
+        </div>
+      </div>
+    ` : ''}
+
+    <!-- Periodic Reset Card Banner -->
+    ${resetDue ? `
+      <div class="card" style="border-color: var(--violet); background: var(--violet-soft);">
+        <div class="flex-between" style="flex-wrap:wrap;">
+          <div>
+            <div class="card-title" style="color:var(--violet);">Your ${state.settings.resetFrequencyDays === 15 ? 'Fortnightly' : 'Weekly'} Reset Card is Ready</div>
+            <p class="muted" style="font-size:12.5px;">Review wins, check your Backlog Debt, and log your 1-tap Base-Source honesty check.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openResetCardModal()">Open Reset Card</button>
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="grid-2">
+      <!-- Morning Check-In: Manual Sleep Slider + Energy Tap -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Morning Check-In</div>
+            <div class="card-sub">3-second sleep &amp; energy calibration</div>
+          </div>
+          <span class="badge ${log.energy === 'Low' ? 'badge-amber' : log.energy === 'High' ? 'badge-emerald' : 'badge-muted'}">
+            ${log.energy ? `${log.energy} Energy` : 'Not tapped'}
+          </span>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <div class="flex-between" style="margin-bottom:6px;">
+            <span class="label" style="margin:0;">Sleep Duration</span>
+            <span class="fw-700" style="color:${sleepVal < 6 ? 'var(--rose)' : 'var(--primary)'}; font-size:15px;">${sleepVal.toFixed(1)} hrs ${sleepVal < 6 ? '(Short)' : ''}</span>
+          </div>
+          <input type="range" min="3" max="12" step="0.5" value="${sleepVal}" oninput="updateSleepSlider(this.value)">
+          <div class="flex-between soft" style="font-size:11px; margin-top:3px;">
+            <span>3h</span><span>6h</span><span>9h</span><span>12h</span>
+          </div>
+        </div>
+
+        <div>
+          <span class="label">Morning Energy (Low caps today's queue)</span>
+          <div class="chip-row">
+            ${['High', 'Normal', 'Low'].map(e => `
+              <button class="chip ${log.energy === e ? 'active' : ''}" onclick="setMorningEnergy('${e}')">${e}</button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's 1-2 Starter Tasks (from Night Launchpad) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Today's Non-Negotiables</div>
+            <div class="card-sub">Set in last night's 60-sec Launchpad</div>
+          </div>
+          <button class="btn btn-tonal btn-xs" onclick="openNightLaunchpad()">Edit</button>
+        </div>
+        ${state.starterTasks.length ? state.starterTasks.map(t => `
+          <div class="list-item" onclick="toggleStarterTask('${t.id}')" style="cursor:pointer;">
+            <div class="flex-row" style="flex:1; min-width:0; flex-wrap:nowrap;">
+              <div class="check-circle ${t.done ? 'checked' : ''}">${t.done ? ICONS.check : ''}</div>
+              <span style="${t.done ? 'text-decoration:line-through; color:var(--text-soft);' : 'font-weight:500;'}">${esc(t.text)}</span>
+            </div>
+          </div>
+        `).join('') : `
+          <div class="muted" style="font-size:13px; padding:14px 0; text-align:center;">
+            No starter tasks set yet. <button class="btn btn-soft btn-xs" onclick="openNightLaunchpad()">Pick 1–2 tasks</button>
+          </div>
+        `}
+      </div>
+    </div>
+
+    <!-- Due Revisions Queue -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            Due Revisions Queue
+            <span class="badge badge-primary">${due.totalDue} due</span>
+            ${due.cappedByLowEnergy ? `<span class="badge badge-amber">Lightened to top 3 (Low Energy)</span>` : ''}
+          </div>
+          <div class="card-sub">Prioritizes Repeat Offenders, Hard topics, 3rd Prof Primary &amp; 2nd Prof Keep-Alive</div>
+        </div>
+        <label class="switch-wrap" onclick="toggleProfFocusSwitch()">
+          <span style="font-size:12px; font-weight:600; color:var(--text-muted);">Prof Focus</span>
+          <span class="switch ${state.profFocusSwitch ? 'on' : ''}"></span>
+        </label>
+      </div>
+
+      ${due.items.length ? due.items.map(({ sub, ch, top }) => `
+        <div class="topic-row" style="margin-bottom:8px;">
+          <div style="min-width:0; flex:1;">
+            <div class="flex-row" style="gap:6px; margin-bottom:3px;">
+              <span class="badge badge-muted">${esc(sub.short)}</span>
+              ${sub.lane === 'Keep-Alive' ? `<span class="badge badge-violet">Keep-Alive</span>` : ''}
+              ${top.isPyq ? `<span class="badge badge-emerald">PYQ ${top.paper}</span>` : ''}
+              ${top.redFlags.length >= 2 ? `<span class="badge badge-rose">Repeat Offender (${top.redFlags.length}x)</span>` : ''}
+              <span class="soft" style="font-size:11.5px;">R${top.revisions}</span>
+            </div>
+            <div class="fw-600" style="font-size:14px;">${esc(top.title)}</div>
+            <div class="soft" style="font-size:11.5px;">${esc(ch.name)}${top.nextReview ? ` &middot; Due ${fmtShortDate(top.nextReview)}` : ' &middot; Unstarted'}</div>
+          </div>
+          <div class="flex-row" style="gap:5px;">
+            <button class="btn btn-rose-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Hard')">Hard (${state.settings.intervals.Hard}d)</button>
+            <button class="btn btn-amber-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Medium')">Med (${state.settings.intervals.Medium}d)</button>
+            <button class="btn btn-emerald-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Easy')">Easy (${state.settings.intervals.Easy}d)</button>
+            <button class="icon-btn" style="width:30px;height:30px;" title="Red Flag MCQ Topic" onclick="openRedFlagModal('${sub.id}','${ch.id}','${top.id}')">${ICONS.flag}</button>
+          </div>
+        </div>
+      `).join('') : `
+        <div style="text-align:center; padding:18px 8px;" class="muted">
+          Queue cleared for today. Great calm consistency!
+        </div>
+      `}
+    </div>
+
+    <!-- 1 + 2 Personal Growth Habits + Resource Parking Lot -->
+    <div class="grid-2">
+      <!-- 1 + 2 Personal Growth Habits -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">"1 + 2" Personal Growth</div>
+            <div class="card-sub">Zero-typing daily anchors</div>
+          </div>
+        </div>
+
+        <!-- 1. Memory Training -->
+        <div class="list-item" onclick="toggleDailyHabit('memoryDone')" style="cursor:pointer;">
+          <div class="flex-row" style="flex-wrap:nowrap;">
+            <div class="check-circle ${log.memoryDone ? 'checked' : ''}">${log.memoryDone ? ICONS.check : ''}</div>
+            <div>
+              <div class="fw-600" style="${log.memoryDone ? 'text-decoration:line-through;color:var(--text-soft);' : ''}">Memory Training (20 min/day)</div>
+              <div class="soft" style="font-size:11.5px;">1-tap daily checkoff</div>
+            </div>
+          </div>
+          <span class="badge ${log.memoryDone ? 'badge-emerald' : 'badge-muted'}">${log.memoryDone ? 'Done' : '20m'}</span>
+        </div>
+
+        <!-- 2. Smart Book Tracker -->
+        <div class="list-item" style="flex-direction:column; align-items:stretch; gap:8px;">
+          ${book.title ? `
+            <div class="flex-between">
+              <div style="min-width:0;">
+                <div class="fw-600">${esc(book.title)}</div>
+                <div class="soft" style="font-size:11.5px;">${book.dailyGoal} pages/day &middot; ${book.currentPage} / ${book.totalPages} (${bookPct}%) &middot; Est. ${estFinish}</div>
+              </div>
+              <button class="btn btn-tonal btn-xs" onclick="openBookModal()">New / Edit</button>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${bookPct}%; background:var(--teal);"></div></div>
+            <div class="flex-between">
+              <div class="flex-row" style="gap:5px;">
+                <button class="btn btn-tonal btn-xs" onclick="adjustBookPages(-5)">-5</button>
+                <button class="btn btn-tonal btn-xs" onclick="adjustBookPages(5)">+5</button>
+              </div>
+              <button class="btn ${log.bookDone ? 'btn-emerald-soft' : 'btn-primary'} btn-xs" onclick="completeBookDailyGoal()">
+                ${log.bookDone ? 'Done Today (+' + book.dailyGoal + ')' : '+' + book.dailyGoal + ' Pages Done'}
+              </button>
+            </div>
+          ` : `
+            <div class="flex-between">
+              <span class="muted">No book set yet. Enter title &amp; pages once.</span>
+              <button class="btn btn-soft btn-xs" onclick="openBookModal()">Start Book</button>
+            </div>
+          `}
+        </div>
+
+        <!-- 3. Custom Habit Slot -->
+        <div class="list-item">
+          <div class="flex-row" style="flex:1; min-width:0; flex-wrap:nowrap; cursor:pointer;" onclick="toggleDailyHabit('customHabitDone')">
+            <div class="check-circle ${log.customHabitDone ? 'checked' : ''}">${log.customHabitDone ? ICONS.check : ''}</div>
+            <span class="fw-600" style="${log.customHabitDone ? 'text-decoration:line-through;color:var(--text-soft);' : ''}">${esc(state.customHabit.title)}</span>
+          </div>
+          <button class="btn btn-tonal btn-xs" onclick="openCustomHabitModal()">Edit</button>
+        </div>
+      </div>
+
+      <!-- Resource Parking Lot (Plain Text Scratchpad — Auto-locks in Survival Mode) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Resource Parking Lot ${parkingLocked ? ICONS.lock : ''}</div>
+            <div class="card-sub">Plain-text scratchpad so new PDFs don't hijack today</div>
+          </div>
+          <button class="btn btn-tonal btn-xs" onclick="openResetCardModal()">Reset Card</button>
+        </div>
+
+        ${parkingLocked ? `
+          <div style="padding:18px 14px; border-radius:14px; background:var(--amber-soft); text-align:center;">
+            <div class="fw-700" style="color:var(--amber); font-size:13.5px;">Locked during ${esc(cd.phase)}</div>
+            <p class="muted" style="font-size:12px; margin-top:4px;">No new resources right now. Revise what you already own (${state.parkingLot.length} parked safely).</p>
+            <button class="btn btn-tonal btn-xs mt-2" onclick="unlockParkingOnce()">Temporarily Peek / Park Note</button>
+          </div>
+        ` : `
+          <form onsubmit="addParkingItem(event)" class="flex-row" style="flex-wrap:nowrap; margin-bottom:10px;">
+            <input class="input" id="parking-input" placeholder="e.g., Check XYZ PDF later (no uploads)..." required>
+            <button class="btn btn-primary btn-sm" type="submit">Park</button>
+          </form>
+          ${state.parkingLot.length ? state.parkingLot.map(it => {
+            const age = diffDays(it.addedDate, today);
+            return `
+              <div class="list-item">
+                <div style="min-width:0;">
+                  <div style="font-size:13px;">${esc(it.text)}</div>
+                  <div class="soft" style="font-size:11px;">Parked ${age === 0 ? 'today' : age + 'd ago'}${state.settings.autoPurgeParking21d ? ` &middot; auto-purges in ${Math.max(0, 21 - age)}d` : ''}</div>
+                </div>
+                <button class="icon-btn" style="width:28px;height:28px;" onclick="removeParkingItem('${it.id}')" aria-label="Remove">${ICONS.trash}</button>
+              </div>
+            `;
+          }).join('') : `<p class="muted" style="font-size:12.5px; text-align:center; padding:12px 0;">Clean mind, empty parking lot.</p>`}
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function updateSleepSlider(val) {
+  const log = getTodayLog();
+  log.sleep = parseFloat(val);
+  saveState();
+  render();
+}
+function setMorningEnergy(energy) {
+  const log = getTodayLog();
+  log.energy = energy;
+  saveState();
+  showToast(energy === 'Low' ? 'Low-energy mode: Queue lightened to essentials.' : `Energy set to ${energy}`);
+  render();
+}
+function toggleStarterTask(id) {
+  const t = state.starterTasks.find(x => x.id === id);
+  if (t) { t.done = !t.done; saveState(); render(); }
+}
+function toggleDailyHabit(key) {
+  const log = getTodayLog();
+  log[key] = !log[key];
+  saveState();
+  render();
+}
+function completeBookDailyGoal() {
+  const log = getTodayLog();
+  if (!log.bookDone) {
+    state.book.currentPage = Math.min(state.book.totalPages, (state.book.currentPage || 0) + (state.book.dailyGoal || 10));
+    log.bookDone = true;
+    showToast(`+${state.book.dailyGoal} pages logged!`);
+  } else {
+    state.book.currentPage = Math.max(0, (state.book.currentPage || 0) - (state.book.dailyGoal || 10));
+    log.bookDone = false;
+  }
+  saveState();
+  render();
+}
+function adjustBookPages(delta) {
+  state.book.currentPage = Math.max(0, Math.min(state.book.totalPages, (state.book.currentPage || 0) + delta));
+  saveState();
+  render();
+}
+function addParkingItem(e) {
+  e.preventDefault();
+  const inp = document.getElementById('parking-input');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  state.parkingLot.unshift({ id: uid('pk'), text: txt, addedDate: toDateStr() });
+  saveState();
+  render();
+  showToast('Parked for later — back to your base source!');
+}
+function removeParkingItem(id) {
+  state.parkingLot = state.parkingLot.filter(x => x.id !== id);
+  saveState();
+  render();
+}
+function unlockParkingOnce() {
+  state.parkingUnlockedOnce = true;
+  render();
+}
+function toggleProfFocusSwitch() {
+  state.profFocusSwitch = !state.profFocusSwitch;
+  saveState();
+  showToast(state.profFocusSwitch ? 'Prof / SA Focus Switch ON — showing University PYQs' : 'Showing full syllabus');
+  render();
+}
+function toggleProfFocusFromBanner() {
+  toggleProfFocusSwitch();
+}
+
+/* ============================================================================
+   TAB 2: SYLLABUS (ALL 19 MBBS SUBJECTS, RED FLAGS, VOLATILE LIST)
+   ============================================================================ */
+function getSubjectStats(sub) {
+  let total = 0, done = 0, pyqTotal = 0, pyqDone = 0, redFlagCount = 0;
+  sub.chapters.forEach(ch => {
+    ch.topics.forEach(t => {
+      total++;
+      if (t.revisions >= 1) done++;
+      if (t.isPyq) {
+        pyqTotal++;
+        if (t.revisions >= 1) pyqDone++;
+      }
+      if (t.redFlags.length) redFlagCount++;
+    });
+  });
+  return {
+    total, done,
+    fullPct: total ? Math.round((done / total) * 100) : 0,
+    pyqTotal, pyqDone,
+    pyqPct: pyqTotal ? Math.round((pyqDone / pyqTotal) * 100) : 0,
+    redFlagCount
+  };
+}
+
+function renderSyllabusView() {
+  if (ui.selectedSubjectId) return renderSubjectDetailView(ui.selectedSubjectId);
+
+  const totalFlags = allTopicsFlat().filter(x => x.top.redFlags.length > 0).length;
+  const totalVol = allTopicsFlat().filter(x => x.top.volatile).length;
+
+  return `
+    <div class="flex-between" style="flex-wrap:wrap;">
+      <div>
+        <h1 style="font-size:21px; font-weight:800;">19-Subject Syllabus</h1>
+        <p class="muted" style="font-size:13px;">Zero-typing Marrow structure &middot; Spaced revision &amp; PYQ overlay</p>
+      </div>
+      <label class="switch-wrap card" style="padding:8px 14px; border-radius:999px;" onclick="toggleProfFocusSwitch()">
+        <span style="font-size:12.5px; font-weight:700; color:${state.profFocusSwitch ? 'var(--primary)' : 'var(--text-muted)'};">Prof / SA Focus Switch</span>
+        <span class="switch ${state.profFocusSwitch ? 'on' : ''}"></span>
+      </label>
+    </div>
+
+    <!-- Sub-Tabs -->
+    <div class="flex-between" style="flex-wrap:wrap;">
+      <div class="segmented">
+        <button class="seg-btn ${ui.syllabusSub === 'subjects' ? 'active' : ''}" onclick="setSyllabusSub('subjects')">All Subjects (19)</button>
+        <button class="seg-btn ${ui.syllabusSub === 'redflags' ? 'active' : ''}" onclick="setSyllabusSub('redflags')">Red Flags (${totalFlags})</button>
+        <button class="seg-btn ${ui.syllabusSub === 'volatile' ? 'active' : ''}" onclick="setSyllabusSub('volatile')">Volatile List (${totalVol})</button>
+      </div>
+    </div>
+
+    ${ui.syllabusSub === 'subjects' ? renderSubjectsGrid() : ui.syllabusSub === 'redflags' ? renderRedFlagsView() : renderVolatileView()}
+  `;
+}
+
+function setSyllabusSub(sub) { ui.syllabusSub = sub; render(); }
+
+function renderSubjectsGrid() {
+  const lanes = ['Primary Focus', 'Keep-Alive', 'Clinical Postings', 'All'];
+  const activeSubs = state.subjects.filter(s => s.lane !== 'Dormant' && (ui.laneFilter === 'All' || s.lane === ui.laneFilter));
+  const dormantSubs = state.subjects.filter(s => s.lane === 'Dormant');
+
+  const cardHtml = (sub) => {
+    const st = getSubjectStats(sub);
+    return `
+      <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="flex-between" style="align-items:flex-start;">
+          <div onclick="openSubject('${sub.id}')" style="cursor:pointer; flex:1; min-width:0;">
+            <div class="flex-row" style="gap:6px; margin-bottom:4px;">
+              <span style="width:9px;height:9px;border-radius:50%;background:${sub.color};display:inline-block;"></span>
+              <span class="soft" style="font-size:11px; font-weight:600;">${esc(sub.prof)}</span>
+              ${st.redFlagCount ? `<span class="badge badge-rose">${st.redFlagCount} flags</span>` : ''}
+            </div>
+            <div class="fw-700" style="font-size:15px;">${esc(sub.name)}</div>
+          </div>
+          <select class="select" style="width:auto; padding:4px 8px; font-size:11.5px;" onchange="changeSubjectLane('${sub.id}', this.value)" aria-label="Subject Lane">
+            ${['Primary Focus', 'Keep-Alive', 'Clinical Postings', 'Dormant'].map(l => `<option value="${l}" ${sub.lane === l ? 'selected' : ''}>${l}</option>`).join('')}
+          </select>
+        </div>
+
+        <!-- Dual Progress Bars: Full Syllabus % alongside Prof PYQ % -->
+        <div onclick="openSubject('${sub.id}')" style="cursor:pointer; display:flex; flex-direction:column; gap:7px;">
+          <div>
+            <div class="flex-between" style="font-size:11.5px; margin-bottom:3px;">
+              <span class="muted">Full Syllabus (${st.done}/${st.total})</span>
+              <span class="fw-700">${st.fullPct}%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${st.fullPct}%; background:${sub.color};"></div></div>
+          </div>
+          <div>
+            <div class="flex-between" style="font-size:11.5px; margin-bottom:3px;">
+              <span class="muted">Prof PYQ Mastery (${st.pyqDone}/${st.pyqTotal})</span>
+              <span class="fw-700" style="color:var(--emerald);">${st.pyqPct}%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${st.pyqPct}%; background:var(--emerald);"></div></div>
+          </div>
+        </div>
+
+        <div class="flex-between" style="padding-top:4px;">
+          <button class="btn btn-soft btn-xs" onclick="openSubject('${sub.id}')">Open Topics</button>
+          <button class="btn btn-tonal btn-xs" onclick="openBulkImportModal('${sub.id}')">Bulk Import</button>
+        </div>
+      </div>
+    `;
+  };
+
+  return `
+    <div class="chip-row">
+      ${lanes.map(l => `<button class="chip ${ui.laneFilter === l ? 'active' : ''}" onclick="ui.laneFilter='${l}'; render();">${l}</button>`).join('')}
+    </div>
+
+    <div class="grid-2">
+      ${activeSubs.length ? activeSubs.map(cardHtml).join('') : `<div class="card muted" style="grid-column:1/-1; text-align:center;">No subjects in this lane. Change any subject's lane from "All" or "Dormant".</div>`}
+    </div>
+
+    <!-- Collapsible Dormant Section -->
+    <div class="card" style="padding:14px 16px;">
+      <button class="flex-between" style="width:100%;" onclick="ui.dormantOpen=!ui.dormantOpen; render();">
+        <span class="fw-700 muted">Dormant Subjects (${dormantSubs.length}) — Tucked away from Today</span>
+        <span class="badge badge-muted">${ui.dormantOpen ? 'Hide' : 'Show'}</span>
+      </button>
+      ${ui.dormantOpen ? `<div class="grid-2 mt-2">${dormantSubs.map(cardHtml).join('')}</div>` : ''}
+    </div>
+  `;
+}
+
+function changeSubjectLane(subId, lane) {
+  const sub = state.subjects.find(s => s.id === subId);
+  if (sub) { sub.lane = lane; saveState(); showToast(`${sub.short} moved to ${lane}`); render(); }
+}
+function openSubject(subId) { ui.selectedSubjectId = subId; render(); window.scrollTo({ top: 0, behavior: 'instant' }); }
+
+function renderSubjectDetailView(subId) {
+  const sub = state.subjects.find(s => s.id === subId);
+  if (!sub) { ui.selectedSubjectId = null; return renderSyllabusView(); }
+  const st = getSubjectStats(sub);
+
+  return `
+    <div class="flex-between" style="flex-wrap:wrap;">
+      <div class="flex-row">
+        <button class="btn btn-tonal btn-sm" onclick="ui.selectedSubjectId=null; render();">${ICONS.back} Back</button>
+        <div>
+          <h1 style="font-size:19px; font-weight:800;">${esc(sub.name)}</h1>
+          <div class="muted" style="font-size:12px;">${esc(sub.prof)} &middot; ${esc(sub.lane)} &middot; Full ${st.fullPct}% | Prof PYQ ${st.pyqPct}%</div>
+        </div>
+      </div>
+      <div class="flex-row">
+        <label class="switch-wrap" onclick="toggleProfFocusSwitch()">
+          <span style="font-size:12px; font-weight:600; color:var(--text-muted);">Prof Focus</span>
+          <span class="switch ${state.profFocusSwitch ? 'on' : ''}"></span>
+        </label>
+        <button class="btn btn-soft btn-sm" onclick="openBulkImportModal('${sub.id}')">Bulk Import</button>
+        <button class="btn btn-primary btn-sm" onclick="openAddChapterTopicModal('${sub.id}')">${ICONS.plus} Add</button>
+      </div>
+    </div>
+
+    ${sub.chapters.length ? sub.chapters.map(ch => {
+      const visibleTopics = ch.topics.filter(t => !state.profFocusSwitch || t.isPyq || t.redFlags.length >= 2);
+      if (state.profFocusSwitch && !visibleTopics.length) return '';
+      return `
+        <div class="card">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div>
+              <div class="card-title">${esc(ch.name)}</div>
+              <div class="card-sub">${visibleTopics.length} topic${visibleTopics.length === 1 ? '' : 's'} shown</div>
+            </div>
+            <button class="btn btn-tonal btn-xs" onclick="openAddChapterTopicModal('${sub.id}','${ch.id}')">+ Topic</button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${visibleTopics.map(t => `
+              <div class="topic-row">
+                <div style="flex:1; min-width:0;">
+                  <div class="fw-600" style="font-size:14px;">${esc(t.title)}</div>
+                  <div class="flex-row mt-1" style="gap:5px;">
+                    <span class="badge ${t.revisions > 0 ? 'badge-primary' : 'badge-muted'}">R${t.revisions}${t.lastDiff ? ' &middot; ' + t.lastDiff : ''}</span>
+                    ${t.nextReview ? `<span class="soft" style="font-size:11px;">Next: ${fmtShortDate(t.nextReview)}</span>` : ''}
+                    <button class="badge ${t.isPyq ? 'badge-emerald' : 'badge-muted'}" onclick="toggleTopicPyq('${sub.id}','${ch.id}','${t.id}')">${t.isPyq ? 'PYQ' : '+ PYQ'}</button>
+                    ${t.isPyq ? `<button class="badge badge-teal" onclick="cycleTopicPaper('${sub.id}','${ch.id}','${t.id}')">${t.paper}</button>` : ''}
+                    ${t.isPyq ? `<button class="badge ${t.highYield ? 'badge-amber' : 'badge-muted'}" onclick="toggleTopicHY('${sub.id}','${ch.id}','${t.id}')">${t.highYield ? 'High-Yield' : 'Std'}</button>` : ''}
+                    ${t.redFlags.length >= 2 ? `<span class="badge badge-rose">Repeat Offender (${t.redFlags.length}x)</span>` : t.redFlags.length === 1 ? `<span class="badge badge-rose">1 Flag</span>` : ''}
+                  </div>
+                </div>
+                <div class="flex-row" style="gap:5px;">
+                  <button class="btn btn-rose-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${t.id}','Hard')">Hard</button>
+                  <button class="btn btn-amber-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${t.id}','Medium')">Med</button>
+                  <button class="btn btn-emerald-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${t.id}','Easy')">Easy</button>
+                  <button class="icon-btn" style="width:30px;height:30px; color:${t.volatile ? 'var(--amber)' : 'var(--text-soft)'};" title="Volatile Star (Last 48h)" onclick="toggleTopicVolatile('${sub.id}','${ch.id}','${t.id}')">${t.volatile ? ICONS.starFilled : ICONS.star}</button>
+                  <button class="icon-btn" style="width:30px;height:30px; color:${t.redFlags.length ? 'var(--rose)' : 'var(--text-soft)'};" title="Red Flag Wrong MCQ" onclick="openRedFlagModal('${sub.id}','${ch.id}','${t.id}')">${ICONS.flag}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('') : `
+      <div class="card" style="text-align:center; padding:30px 18px;">
+        <div class="fw-700">No Marrow chapters loaded for ${esc(sub.name)} yet</div>
+        <p class="muted" style="font-size:13px; margin:6px 0 14px;">Paste your Marrow index in 5 seconds using Bulk Import.</p>
+        <button class="btn btn-primary btn-sm" onclick="openBulkImportModal('${sub.id}')">Bulk Import Marrow Index</button>
+      </div>
+    `}
+  `;
+}
+
+function renderRedFlagsView() {
+  let items = allTopicsFlat().filter(x => x.top.redFlags.length > 0);
+  if (ui.rfFilterSub !== 'All') items = items.filter(x => x.sub.id === ui.rfFilterSub);
+  if (ui.rfOnlyRepeat) items = items.filter(x => x.top.redFlags.length >= 2);
+  if (ui.rfFilterSource !== 'All') items = items.filter(x => x.top.redFlags.some(f => f.source === ui.rfFilterSource));
+  if (ui.rfFilterWhy !== 'All') items = items.filter(x => x.top.redFlags.some(f => f.why === ui.rfFilterWhy));
+  items.sort((a, b) => b.top.redFlags.length - a.top.redFlags.length);
+
+  return `
+    <div class="card">
+      <div class="grid-3" style="margin-bottom:10px;">
+        <select class="select" onchange="ui.rfFilterSub=this.value; render();">
+          <option value="All">All Subjects</option>
+          ${state.subjects.map(s => `<option value="${s.id}" ${ui.rfFilterSub === s.id ? 'selected' : ''}>${esc(s.short)} — ${esc(s.name)}</option>`).join('')}
+        </select>
+        <select class="select" onchange="ui.rfFilterSource=this.value; render();">
+          <option value="All">All Sources</option>
+          ${state.sources.map(src => `<option value="${esc(src)}" ${ui.rfFilterSource === src ? 'selected' : ''}>${esc(src)}</option>`).join('')}
+        </select>
+        <select class="select" onchange="ui.rfFilterWhy=this.value; render();">
+          <option value="All">All Why Tags</option>
+          ${state.whyTags.map(w => `<option value="${esc(w)}" ${ui.rfFilterWhy === w ? 'selected' : ''}>${esc(w)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="chip-row">
+        <button class="chip ${ui.rfOnlyRepeat ? 'active' : ''}" onclick="ui.rfOnlyRepeat=!ui.rfOnlyRepeat; render();">Repeat Offenders Only (2+)</button>
+      </div>
+    </div>
+
+    ${items.length ? items.map(({ sub, ch, top }) => `
+      <div class="card">
+        <div class="flex-between" style="flex-wrap:wrap;">
+          <div>
+            <div class="flex-row" style="gap:6px;">
+              <span class="badge badge-muted">${esc(sub.short)}</span>
+              <span class="badge badge-rose">${top.redFlags.length >= 2 ? 'Repeat Offender (' + top.redFlags.length + 'x)' : '1 Red Flag'}</span>
+              ${top.isPyq ? `<span class="badge badge-emerald">PYQ ${top.paper}</span>` : ''}
+            </div>
+            <div class="fw-700 mt-1">${esc(top.title)}</div>
+            <div class="flex-row mt-1" style="gap:5px;">
+              ${top.redFlags.map(f => `<span class="badge badge-amber">${esc(f.source)} &middot; ${esc(f.why)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="flex-row" style="gap:6px;">
+            <button class="btn btn-soft btn-xs" onclick="openRedFlagModal('${sub.id}','${ch.id}','${top.id}')">+ Flag</button>
+            <button class="btn btn-emerald-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Medium')">Revise Now</button>
+          </div>
+        </div>
+      </div>
+    `).join('') : `<div class="card muted" style="text-align:center; padding:24px;">No Red-Flagged topics match these filters.</div>`}
+  `;
+}
+
+function renderVolatileView() {
+  let items = allTopicsFlat().filter(x => x.top.volatile);
+  if (ui.volFilterSub !== 'All') items = items.filter(x => x.sub.id === ui.volFilterSub);
+
+  return `
+    <div class="card flex-between" style="flex-wrap:wrap;">
+      <div>
+        <div class="card-title" style="color:var(--amber);">${ICONS.starFilled} Last-48-Hours Volatile List</div>
+        <div class="card-sub">High-yield cram tables, drugs &amp; classifications for exam eve</div>
+      </div>
+      <select class="select" style="width:auto;" onchange="ui.volFilterSub=this.value; render();">
+        <option value="All">All Subjects</option>
+        ${state.subjects.map(s => `<option value="${s.id}" ${ui.volFilterSub === s.id ? 'selected' : ''}>${esc(s.short)}</option>`).join('')}
+      </select>
+    </div>
+    ${items.length ? items.map(({ sub, ch, top }) => `
+      <div class="card flex-between" style="flex-wrap:wrap;">
+        <div>
+          <div class="flex-row" style="gap:6px;">
+            <span class="badge badge-muted">${esc(sub.short)}</span>
+            ${top.isPyq ? `<span class="badge badge-emerald">PYQ ${top.paper}</span>` : ''}
+            <span class="soft" style="font-size:11.5px;">R${top.revisions}</span>
+          </div>
+          <div class="fw-700 mt-1">${esc(top.title)}</div>
+          <div class="soft" style="font-size:12px;">${esc(ch.name)}</div>
+        </div>
+        <div class="flex-row">
+          <button class="btn btn-emerald-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Easy')">Quick Rev</button>
+          <button class="btn btn-tonal btn-xs" onclick="toggleTopicVolatile('${sub.id}','${ch.id}','${top.id}')">Unstar</button>
+        </div>
+      </div>
+    `).join('') : `<div class="card muted" style="text-align:center; padding:24px;">Tap the star icon on any volatile topic inside Syllabus to pin it here.</div>`}
+  `;
+}
+
+/* ============================================================================
+   TAB 3: EXAMS (UNIVERSITY-ONLY READINESS, TARGET SETTER + BACKLOG, GT LOG)
+   ============================================================================ */
+function calcExamUniversityStats(exam) {
+  const topics = allTopicsFlat().filter(x => exam.subjectIds.includes(x.sub.id) && x.top.isPyq);
+  const total = topics.length;
+  let ready = 0, firstRead = 0, notStarted = 0;
+  topics.forEach(({ top }) => {
+    if (top.revisions >= 2 || top.lastDiff === 'Easy') ready++;
+    else if (top.revisions === 1) firstRead++;
+    else notStarted++;
+  });
+  const donePct = total ? Math.round(((ready + firstRead) / total) * 100) : 0;
+  const readyPct = total ? Math.round((ready / total) * 100) : 0;
+  return { total, ready, firstRead, notStarted, donePct, readyPct, topics };
+}
+
+function buildSvgPieChart(ready, firstRead, notStarted) {
+  const total = ready + firstRead + notStarted;
+  if (!total) {
+    return `<svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="42" fill="none" stroke="var(--surface-3)" stroke-width="18"/><text x="56" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-muted)">0 PYQs</text></svg>`;
+  }
+  const r = 42, circ = 2 * Math.PI * r;
+  const segs = [
+    { val: ready, color: 'var(--emerald)' },
+    { val: firstRead, color: 'var(--amber)' },
+    { val: notStarted, color: 'var(--surface-3)' }
+  ];
+  let offset = 0;
+  const circles = segs.map(s => {
+    if (!s.val) return '';
+    const len = (s.val / total) * circ;
+    const html = `<circle cx="56" cy="56" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 56 56)"/>`;
+    offset += len;
+    return html;
+  }).join('');
+  const pct = Math.round(((ready + firstRead) / total) * 100);
+  return `
+    <svg width="112" height="112" viewBox="0 0 112 112" style="flex-shrink:0;">
+      ${circles}
+      <text x="56" y="54" text-anchor="middle" font-size="18" font-weight="800" fill="var(--text)">${pct}%</text>
+      <text x="56" y="68" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--text-muted)">PYQ Done</text>
+    </svg>
+  `;
+}
+
+function renderExamsView() {
+  return `
+    <div class="flex-between" style="flex-wrap:wrap;">
+      <div>
+        <h1 style="font-size:21px; font-weight:800;">Exams &amp; Grand Tests</h1>
+        <p class="muted" style="font-size:13px;">University-only SA/Prof readiness, Backlog Debt &amp; NEET PG GT scores</p>
+      </div>
+      <div class="segmented">
+        <button class="seg-btn ${ui.examsSub === 'readiness' ? 'active' : ''}" onclick="ui.examsSub='readiness'; render();">SA &amp; Prof Readiness</button>
+        <button class="seg-btn ${ui.examsSub === 'gt' ? 'active' : ''}" onclick="ui.examsSub='gt'; render();">Grand Test Log (${state.grandTests.length})</button>
+      </div>
+    </div>
+
+    ${ui.examsSub === 'readiness' ? renderExamsReadinessSub() : renderGrandTestsSub()}
+  `;
+}
+
+function renderExamsReadinessSub() {
+  const today = toDateStr();
+  const tp = getTargetPaceAndBacklog();
+
+  return `
+    <!-- Target Setter with Adjusted Daily Pace + Backlog Debt -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Primary Focus Target &amp; Backlog Debt</div>
+          <div class="card-sub">Tracks 3rd Prof Primary Focus subjects &middot; Target: ${fmtShortDate(state.targetPlan.targetDate)} (${tp.daysLeft}d left)</div>
+        </div>
+        <button class="btn btn-tonal btn-xs" onclick="openTargetSetterModal()">Adjust Target</button>
+      </div>
+
+      <div class="grid-3">
+        <div style="padding:12px; border-radius:12px; background:var(--surface-2);">
+          <div class="soft" style="font-size:11.5px; font-weight:600;">Adjusted Daily Pace</div>
+          <div style="font-size:22px; font-weight:800; color:var(--primary); margin-top:2px;">${tp.adjustedPace} <span style="font-size:12px; font-weight:600;">topics/day</span></div>
+          <div class="soft" style="font-size:11px;">${tp.remaining} remaining of ${tp.total}</div>
+        </div>
+        <div style="padding:12px; border-radius:12px; background:${tp.backlogDebt > 0 ? 'var(--amber-soft)' : 'var(--emerald-soft)'};">
+          <div class="soft" style="font-size:11.5px; font-weight:600;">Backlog Debt</div>
+          <div style="font-size:22px; font-weight:800; color:${tp.backlogDebt > 0 ? 'var(--amber)' : 'var(--emerald)'}; margin-top:2px;">
+            ${tp.backlogDebt > 0 ? tp.backlogDebt + ' behind' : 'On Track'}
+          </div>
+          <div class="soft" style="font-size:11px;">Drops live as you revise extra topics</div>
+        </div>
+        <div style="padding:12px; border-radius:12px; background:var(--surface-2); display:flex; flex-direction:column; justify-content:center; gap:6px;">
+          <button class="btn btn-soft btn-xs" onclick="toggleProfFocusSwitch()">
+            ${state.profFocusSwitch ? 'Prof Focus Active' : 'Relief: Switch to Prof Focus'}
+          </button>
+          <button class="btn btn-tonal btn-xs" onclick="openResetCardModal()">Forgive &amp; Re-baseline</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SA & Prof Cards -->
+    <div class="flex-between">
+      <h2 style="font-size:16px; font-weight:700;">Upcoming SAs &amp; Profs (University-Only Math)</h2>
+      <button class="btn btn-primary btn-sm" onclick="openExamModal()">${ICONS.plus} Add SA / Prof</button>
+    </div>
+
+    <div class="grid-2">
+      ${state.exams.map(ex => {
+        const st = calcExamUniversityStats(ex);
+        const upcoming = (ex.papers || []).filter(p => p.date && diffDays(today, p.date) >= 0).sort((a,b) => a.date.localeCompare(b.date));
+        const nextPaper = upcoming[0];
+        const daysLeft = nextPaper ? diffDays(today, nextPaper.date) : null;
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="flex-row" style="gap:6px;">
+                  <span class="badge ${ex.type === 'Prof' ? 'badge-violet' : 'badge-primary'}">${ex.type}</span>
+                  ${daysLeft !== null ? `<span class="badge badge-amber">${daysLeft}d to ${esc(nextPaper.label)}</span>` : `<span class="badge badge-muted">Completed</span>`}
+                </div>
+                <div class="fw-700 mt-1" style="font-size:16px;">${esc(ex.name)}</div>
+              </div>
+              <div class="flex-row" style="gap:4px;">
+                <button class="btn btn-tonal btn-xs" onclick="openExamModal('${ex.id}')">Edit</button>
+                <button class="icon-btn" style="width:28px;height:28px;" onclick="deleteExam('${ex.id}')">${ICONS.trash}</button>
+              </div>
+            </div>
+
+            <div class="flex-row" style="gap:16px; flex-wrap:nowrap; align-items:center; cursor:pointer;" onclick="openExamBreakdownModal('${ex.id}')">
+              ${buildSvgPieChart(st.ready, st.firstRead, st.notStarted)}
+              <div style="flex:1; min-width:0;">
+                <div class="soft" style="font-size:11.5px; margin-bottom:6px;">Excludes non-university topics (${st.total} PYQs)</div>
+                <div style="font-size:12.5px; display:flex; flex-direction:column; gap:4px;">
+                  <div class="flex-between"><span style="color:var(--emerald); font-weight:600;">&#9679; Exam-Ready (2+ / Easy)</span><span class="fw-700">${st.ready}</span></div>
+                  <div class="flex-between"><span style="color:var(--amber); font-weight:600;">&#9679; 1st Read Done</span><span class="fw-700">${st.firstRead}</span></div>
+                  <div class="flex-between"><span class="muted">&#9679; Not Started</span><span class="fw-700">${st.notStarted}</span></div>
+                </div>
+                <div class="progress-track mt-2"><div class="progress-fill" style="width:${st.donePct}%; background:var(--emerald);"></div></div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="flex-between">
+              <div class="soft" style="font-size:11.5px;">${(ex.papers || []).length} papers scheduled</div>
+              <button class="btn btn-soft btn-xs" onclick="openExamBreakdownModal('${ex.id}')">Chapter Breakdown &rarr;</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderGrandTestsSub() {
+  return `
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px;">Log NEET PG Grand Test</div>
+        <form onsubmit="addGrandTest(event)">
+          <div class="grid-2" style="gap:10px;">
+            <div class="field"><label class="label">Date</label><input class="input" type="date" id="gt-date" value="${toDateStr()}" required></div>
+            <div class="field"><label class="label">Source</label><input class="input" id="gt-source" value="Marrow GT" required></div>
+          </div>
+          <div class="grid-3" style="gap:10px;">
+            <div class="field"><label class="label">Total</label><input class="input" type="number" id="gt-total" value="200" min="1" required></div>
+            <div class="field"><label class="label">Correct</label><input class="input" type="number" id="gt-correct" value="130" min="0" required></div>
+            <div class="field"><label class="label">Wrong</label><input class="input" type="number" id="gt-wrong" value="45" min="0" required></div>
+          </div>
+          <div class="field"><label class="label">Score (leave blank for auto +4/-1)</label><input class="input" type="number" id="gt-score" placeholder="Auto: Correct*4 - Wrong"></div>
+          <div class="flex-row">
+            <button class="btn btn-primary" type="submit">Save GT Entry</button>
+            <button class="btn btn-soft" type="button" onclick="setTab('syllabus')">Red-Flag Weak Topics &rarr;</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">GT History</div>
+        ${state.grandTests.length ? [...state.grandTests].sort((a,b) => b.date.localeCompare(a.date)).map(g => `
+          <div class="list-item">
+            <div>
+              <div class="fw-700">${esc(g.source)} &middot; <span style="color:var(--primary);">Score ${g.score}</span></div>
+              <div class="soft" style="font-size:12px;">${fmtShortDate(g.date)} &middot; ${g.correct} right, ${g.wrong} wrong / ${g.total}</div>
+            </div>
+            <button class="icon-btn" style="width:28px;height:28px;" onclick="deleteGrandTest('${g.id}')">${ICONS.trash}</button>
+          </div>
+        `).join('') : `<p class="muted" style="text-align:center; padding:24px;">No Grand Tests logged yet.</p>`}
+      </div>
+    </div>
+  `;
+}
+
+function addGrandTest(e) {
+  e.preventDefault();
+  const date = document.getElementById('gt-date').value;
+  const source = document.getElementById('gt-source').value.trim();
+  const total = parseInt(document.getElementById('gt-total').value, 10) || 200;
+  const correct = parseInt(document.getElementById('gt-correct').value, 10) || 0;
+  const wrong = parseInt(document.getElementById('gt-wrong').value, 10) || 0;
+  const rawScore = document.getElementById('gt-score').value.trim();
+  const score = rawScore !== '' ? parseInt(rawScore, 10) : (correct * 4 - wrong);
+  state.grandTests.push({ id: uid('gt'), date, source, total, correct, wrong, score });
+  saveState();
+  showToast(`GT logged — Score ${score}`);
+  render();
+}
+function deleteGrandTest(id) {
+  state.grandTests = state.grandTests.filter(g => g.id !== id);
+  saveState();
+  render();
+}
+
+/* ============================================================================
+   TAB 4: INSIGHTS (5 CRISP OFFLINE INLINE SVG CHARTS)
+   ============================================================================ */
+function renderInsightsView() {
+  return `
+    <div>
+      <h1 style="font-size:21px; font-weight:800;">Performance Insights</h1>
+      <p class="muted" style="font-size:13px;">Real academic output, Mistake DNA, Sleep vs. Output &amp; GT trajectory (100% offline SVG)</p>
+    </div>
+
+    <!-- 1. Output Consistency Heatmap -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">1. Output Consistency Heatmap (Last 84 Days)</div>
+          <div class="card-sub">Shaded by real output (revisions + PYQs + habits) — never empty study hours</div>
+        </div>
+        <div class="flex-row soft" style="font-size:11px; gap:4px;">
+          <span>Less</span>
+          <span style="width:10px;height:10px;border-radius:2px;background:var(--surface-2);"></span>
+          <span style="width:10px;height:10px;border-radius:2px;background:#93c5fd;"></span>
+          <span style="width:10px;height:10px;border-radius:2px;background:#3b82f6;"></span>
+          <span style="width:10px;height:10px;border-radius:2px;background:#109468;"></span>
+          <span>More</span>
+        </div>
+      </div>
+      <div class="chart-wrap">${buildHeatmapSvg()}</div>
+    </div>
+
+    <div class="grid-2">
+      <!-- 2. Subject Readiness & Revision Depth -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">2. Subject Readiness &amp; Revision Depth</div>
+            <div class="card-sub">1st Read vs 2nd vs 3rd+ Rev + Prof PYQ %</div>
+          </div>
+        </div>
+        <div class="chart-wrap">${buildRevisionDepthSvg()}</div>
+      </div>
+
+      <!-- 3. Mistake DNA Breakdown -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">3. Mistake DNA Breakdown</div>
+            <div class="card-sub">Syllabus Red Flags grouped by Why tag</div>
+          </div>
+        </div>
+        <div class="chart-wrap">${buildMistakeDnaSvg()}</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- 4. Sleep & Energy vs. Study Output (14-Day Trend) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">4. Sleep &amp; Energy vs. Output (14 Days)</div>
+            <div class="card-sub">Output bars + Sleep hours line (red dot = Low Energy)</div>
+          </div>
+        </div>
+        <div class="chart-wrap">${buildSleepOutputSvg()}</div>
+      </div>
+
+      <!-- 5. Grand Test Score Growth Line Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">5. Grand Test Score Growth</div>
+            <div class="card-sub">NEET PG chronological score trajectory</div>
+          </div>
+        </div>
+        <div class="chart-wrap">${buildGtLineSvg()}</div>
+      </div>
+    </div>
+  `;
+}
+
+function buildHeatmapSvg() {
+  const today = toDateStr();
+  const cols = 12, rows = 7, size = 14, gap = 4;
+  const w = cols * (size + gap) + 12;
+  const h = rows * (size + gap) + 18;
+  let rects = '';
+  for (let i = 83; i >= 0; i--) {
+    const ds = addDaysStr(today, -i);
+    const idx = 83 - i;
+    const col = Math.floor(idx / 7);
+    const row = idx % 7;
+    const l = state.dailyLogs[ds];
+    const score = l ? (l.revisionsDone || 0) * 2 + (l.pyqsDone || 0) + (l.memoryDone ? 1 : 0) + (l.bookDone ? 1 : 0) + (l.customHabitDone ? 1 : 0) : 0;
+    let fill = 'var(--surface-2)';
+    if (score >= 1 && score <= 3) fill = '#93c5fd';
+    else if (score >= 4 && score <= 7) fill = '#3b82f6';
+    else if (score >= 8) fill = '#109468';
+    const x = 6 + col * (size + gap);
+    const y = 6 + row * (size + gap);
+    rects += `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="3" fill="${fill}"><title>${ds}: Output score ${score}</title></rect>`;
+  }
+  return `<svg width="100%" viewBox="0 0 ${w} ${h}" style="max-width:460px; display:block;">${rects}</svg>`;
+}
+
+function buildRevisionDepthSvg() {
+  const active = state.subjects.filter(s => s.chapters.some(c => c.topics.length > 0)).slice(0, 8);
+  if (!active.length) return `<p class="muted" style="font-size:12.5px; padding:18px 0;">Import chapters into subjects to see revision depth.</p>`;
+  const rowH = 34, w = 420, barX = 76, barW = 240;
+  const h = active.length * rowH + 26;
+  let rows = '';
+  active.forEach((sub, idx) => {
+    const tops = sub.chapters.flatMap(c => c.topics);
+    const tot = tops.length || 1;
+    const r1 = tops.filter(t => t.revisions === 1).length;
+    const r2 = tops.filter(t => t.revisions === 2).length;
+    const r3 = tops.filter(t => t.revisions >= 3).length;
+    const st = getSubjectStats(sub);
+    const y = idx * rowH + 8;
+    const w1 = (r1 / tot) * barW, w2 = (r2 / tot) * barW, w3 = (r3 / tot) * barW;
+    rows += `
+      <text x="2" y="${y + 13}" font-size="11.5" font-weight="600" fill="var(--text)">${esc(sub.short)}</text>
+      <rect x="${barX}" y="${y + 2}" width="${barW}" height="14" rx="5" fill="var(--surface-2)"/>
+      <rect x="${barX}" y="${y + 2}" width="${w1}" height="14" rx="3" fill="#f59e0b"/>
+      <rect x="${barX + w1}" y="${y + 2}" width="${w2}" height="14" rx="3" fill="#3b6cf6"/>
+      <rect x="${barX + w1 + w2}" y="${y + 2}" width="${w3}" height="14" rx="3" fill="#109468"/>
+      <text x="${barX + barW + 8}" y="${y + 13}" font-size="11" font-weight="700" fill="var(--emerald)">PYQ ${st.pyqPct}%</text>
+    `;
+  });
+  const legendY = active.length * rowH + 18;
+  return `
+    <svg width="100%" viewBox="0 0 ${w} ${h}" style="display:block;">
+      ${rows}
+      <circle cx="80" cy="${legendY - 4}" r="4" fill="#f59e0b"/><text x="88" y="${legendY}" font-size="10.5" fill="var(--text-muted)">1st Read</text>
+      <circle cx="155" cy="${legendY - 4}" r="4" fill="#3b6cf6"/><text x="163" y="${legendY}" font-size="10.5" fill="var(--text-muted)">2nd Rev</text>
+      <circle cx="228" cy="${legendY - 4}" r="4" fill="#109468"/><text x="236" y="${legendY}" font-size="10.5" fill="var(--text-muted)">3rd+ Rev</text>
+    </svg>
+  `;
+}
+
+function buildMistakeDnaSvg() {
+  const counts = {};
+  allTopicsFlat().forEach(({ top }) => {
+    top.redFlags.forEach(f => { counts[f.why] = (counts[f.why] || 0) + 1; });
+  });
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) return `<p class="muted" style="font-size:12.5px; padding:18px 0;">No Red Flags logged yet. Flag missed MCQ topics in Syllabus to reveal your Mistake DNA.</p>`;
+  const max = Math.max(...entries.map(e => e[1]), 1);
+  const total = entries.reduce((s, e) => s + e[1], 0);
+  const colors = ['#d93f57', '#f59e0b', '#7450e8', '#3b6cf6', '#0d8a96'];
+  const w = 420, rowH = 32, h = entries.length * rowH + 10;
+  let body = '';
+  entries.forEach(([tag, cnt], i) => {
+    const y = i * rowH + 6;
+    const bw = (cnt / max) * 205;
+    const pct = Math.round((cnt / total) * 100);
+    body += `
+      <text x="2" y="${y + 14}" font-size="11.5" font-weight="600" fill="var(--text)">${esc(tag.slice(0, 20))}</text>
+      <rect x="148" y="${y + 3}" width="205" height="14" rx="5" fill="var(--surface-2)"/>
+      <rect x="148" y="${y + 3}" width="${bw}" height="14" rx="5" fill="${colors[i % colors.length]}"/>
+      <text x="360" y="${y + 14}" font-size="11" font-weight="700" fill="var(--text-muted)">${cnt} (${pct}%)</text>
+    `;
+  });
+  return `<svg width="100%" viewBox="0 0 ${w} ${h}" style="display:block;">${body}</svg>`;
+}
+
+function buildSleepOutputSvg() {
+  const today = toDateStr();
+  const days = [];
+  for (let i = 13; i >= 0; i--) {
+    const ds = addDaysStr(today, -i);
+    const l = state.dailyLogs[ds] || {};
+    const out = (l.revisionsDone || 0) + (l.memoryDone ? 1 : 0) + (l.bookDone ? 1 : 0);
+    days.push({ ds, label: ds.slice(8), sleep: l.sleep, energy: l.energy, out });
+  }
+  const w = 420, h = 185, padL = 28, padR = 26, padT = 16, padB = 26;
+  const chartW = w - padL - padR, chartH = h - padT - padB;
+  const maxOut = Math.max(6, ...days.map(d => d.out));
+  const stepX = chartW / days.length;
+
+  let bars = '', linePts = [], dots = '', labels = '';
+  days.forEach((d, i) => {
+    const cx = padL + i * stepX + stepX / 2;
+    const bh = (d.out / maxOut) * chartH;
+    bars += `<rect x="${cx - 7}" y="${padT + chartH - bh}" width="14" height="${bh}" rx="3" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1"><title>${d.ds}: Output ${d.out}</title></rect>`;
+    if (d.sleep !== null && d.sleep !== undefined) {
+      const sy = padT + chartH - (Math.min(12, Math.max(0, d.sleep)) / 12) * chartH;
+      linePts.push(`${cx},${sy}`);
+      const dotColor = d.energy === 'Low' ? '#d93f57' : d.energy === 'High' ? '#109468' : '#3b6cf6';
+      dots += `<circle cx="${cx}" cy="${sy}" r="3.8" fill="${dotColor}"><title>${d.ds}: ${d.sleep}h (${d.energy || 'N/A'})</title></circle>`;
+    }
+    if (i % 2 === 0 || i === 13) {
+      labels += `<text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="9.5" fill="var(--text-soft)">${d.label}</text>`;
+    }
+  });
+
+  return `
+    <svg width="100%" viewBox="0 0 ${w} ${h}" style="display:block;">
+      <line x1="${padL}" y1="${padT + chartH}" x2="${w - padR}" y2="${padT + chartH}" stroke="var(--border)"/>
+      <text x="4" y="${padT + 8}" font-size="9.5" fill="var(--text-soft)">12h</text>
+      <text x="4" y="${padT + chartH / 2}" font-size="9.5" fill="var(--text-soft)">6h</text>
+      ${bars}
+      ${linePts.length > 1 ? `<polyline fill="none" stroke="var(--violet)" stroke-width="2.2" points="${linePts.join(' ')}"/>` : ''}
+      ${dots}
+      ${labels}
+    </svg>
+  `;
+}
+
+function buildGtLineSvg() {
+  const gts = [...state.grandTests].sort((a, b) => a.date.localeCompare(b.date));
+  if (!gts.length) return `<p class="muted" style="font-size:12.5px; padding:18px 0;">Log Grand Tests in the Exams tab to track your NEET PG score growth.</p>`;
+  const w = 420, h = 185, padL = 38, padR = 20, padT = 22, padB = 28;
+  const chartW = w - padL - padR, chartH = h - padT - padB;
+  const scores = gts.map(g => g.score);
+  const minS = Math.max(0, Math.min(...scores) - 50);
+  const maxS = Math.max(minS + 100, Math.max(...scores) + 50);
+
+  const pts = gts.map((g, i) => {
+    const x = gts.length === 1 ? padL + chartW / 2 : padL + (i / (gts.length - 1)) * chartW;
+    const y = padT + chartH - ((g.score - minS) / (maxS - minS)) * chartH;
+    return { x, y, g };
+  });
+
+  return `
+    <svg width="100%" viewBox="0 0 ${w} ${h}" style="display:block;">
+      <line x1="${padL}" y1="${padT + chartH}" x2="${w - padR}" y2="${padT + chartH}" stroke="var(--border)"/>
+      <text x="4" y="${padT + 6}" font-size="9.5" fill="var(--text-soft)">${maxS}</text>
+      <text x="4" y="${padT + chartH}" font-size="9.5" fill="var(--text-soft)">${minS}</text>
+      ${pts.length > 1 ? `<polyline fill="none" stroke="var(--emerald)" stroke-width="2.6" points="${pts.map(p => `${p.x},${p.y}`).join(' ')}"/>` : ''}
+      ${pts.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="var(--emerald)"/>
+        <text x="${p.x}" y="${p.y - 9}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text)">${p.g.score}</text>
+        <text x="${p.x}" y="${h - 8}" text-anchor="middle" font-size="9.5" fill="var(--text-soft)">${fmtShortDate(p.g.date)}</text>
+      `).join('')}
+    </svg>
+  `;
+}
+
+/* ============================================================================
+   MODALS: RED FLAG, BULK IMPORT, EXAM, BREAKDOWN, RESET CARD, BOOK, SETTINGS
+   ============================================================================ */
+function openModal(title, bodyHtml, footHtml = '', large = false) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  const foot = document.getElementById('modal-foot');
+  if (footHtml) { foot.innerHTML = footHtml; foot.classList.remove('hidden'); }
+  else { foot.innerHTML = ''; foot.classList.add('hidden'); }
+  document.getElementById('modal-box').className = `modal ${large ? 'modal-lg' : ''}`;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+}
+
+// 1. 2-Tap Topic Red Flag Modal (NO screenshots, NO manual MCQ counts)
+let rfCtx = { subId: null, chId: null, topId: null, source: 'Marrow QB', why: 'Concept gap' };
+function openRedFlagModal(subId, chId, topId) {
+  const top = findTopic(subId, chId, topId);
+  if (!top) return;
+  rfCtx = { subId, chId, topId, source: state.sources[0] || 'Marrow QB', why: state.whyTags[0] || 'Concept gap' };
+  renderRedFlagModalBody(top);
+}
+function renderRedFlagModalBody(top) {
+  const body = `
+    <div style="margin-bottom:12px;">
+      <div class="fw-700">${esc(top.title)}</div>
+      <div class="soft" style="font-size:12px;">Currently flagged ${top.redFlags.length} time(s). 2+ flags auto-marks as Repeat Offender.</div>
+    </div>
+    <div class="field">
+      <label class="label">1. Source Chip</label>
+      <div class="chip-row">
+        ${state.sources.map(s => `<button type="button" class="chip ${rfCtx.source === s ? 'active' : ''}" onclick="rfCtx.source='${esc(s).replace(/'/g,"\\'")}'; renderRedFlagModalBody(findTopic('${rfCtx.subId}','${rfCtx.chId}','${rfCtx.topId}'))">${esc(s)}</button>`).join('')}
+        <button type="button" class="chip" onclick="promptInlineAdd('source')">+ Add Source</button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label">2. Why Tag</label>
+      <div class="chip-row">
+        ${state.whyTags.map(w => `<button type="button" class="chip ${rfCtx.why === w ? 'active' : ''}" onclick="rfCtx.why='${esc(w).replace(/'/g,"\\'")}'; renderRedFlagModalBody(findTopic('${rfCtx.subId}','${rfCtx.chId}','${rfCtx.topId}'))">${esc(w)}</button>`).join('')}
+        <button type="button" class="chip" onclick="promptInlineAdd('why')">+ Add Tag</button>
+      </div>
+    </div>
+    <div id="rf-inline-add"></div>
+    ${top.redFlags.length ? `
+      <div class="divider"></div>
+      <label class="label">Previous Flags on this Topic</label>
+      ${top.redFlags.map(f => `
+        <div class="list-item" style="padding:7px 10px;">
+          <span style="font-size:12px;">${fmtShortDate(f.date)} &middot; <b>${esc(f.source)}</b> &middot; ${esc(f.why)}</span>
+          <button class="icon-btn" style="width:24px;height:24px;" onclick="removeSingleFlag('${f.id}')">${ICONS.trash}</button>
+        </div>
+      `).join('')}
+    ` : ''}
+  `;
+  const foot = `
+    <button class="btn btn-tonal" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-rose" onclick="confirmAddRedFlag()">Save Red Flag</button>
+  `;
+  openModal('Red-Flag MCQ Topic', body, foot);
+}
+function promptInlineAdd(kind) {
+  const holder = document.getElementById('rf-inline-add');
+  holder.innerHTML = `
+    <div class="flex-row" style="margin-top:8px; flex-wrap:nowrap;">
+      <input class="input" id="rf-new-val" placeholder="New ${kind === 'source' ? 'source name' : 'why tag'}...">
+      <button class="btn btn-primary btn-sm" onclick="saveInlineTag('${kind}')">Add</button>
+    </div>
+  `;
+  document.getElementById('rf-new-val').focus();
+}
+function saveInlineTag(kind) {
+  const val = document.getElementById('rf-new-val').value.trim();
+  if (!val) return;
+  if (kind === 'source') { if (!state.sources.includes(val)) state.sources.push(val); rfCtx.source = val; }
+  else { if (!state.whyTags.includes(val)) state.whyTags.push(val); rfCtx.why = val; }
+  saveState();
+  renderRedFlagModalBody(findTopic(rfCtx.subId, rfCtx.chId, rfCtx.topId));
+}
+function confirmAddRedFlag() {
+  const top = findTopic(rfCtx.subId, rfCtx.chId, rfCtx.topId);
+  if (!top) return;
+  top.redFlags.push({ id: uid('rf'), date: toDateStr(), source: rfCtx.source, why: rfCtx.why });
+  // Boost revision priority if Repeat Offender
+  if (top.redFlags.length >= 2) top.nextReview = toDateStr();
+  saveState();
+  closeModal();
+  showToast(top.redFlags.length >= 2 ? 'Repeat Offender flagged & boosted in queue!' : 'Topic Red Flag saved');
+  render();
+}
+function removeSingleFlag(flagId) {
+  const top = findTopic(rfCtx.subId, rfCtx.chId, rfCtx.topId);
+  if (!top) return;
+  top.redFlags = top.redFlags.filter(f => f.id !== flagId);
+  saveState();
+  renderRedFlagModalBody(top);
+  render();
+}
+
+// 2. Bulk Import Marrow Index Modal
+function openBulkImportModal(subId) {
+  const sub = state.subjects.find(s => s.id === subId);
+  if (!sub) return;
+  const body = `
+    <p class="muted" style="font-size:12.5px; margin-bottom:10px;">
+      Paste your Marrow outline below. Start chapters with <b># Chapter Name</b>, followed by one topic per line. Add <b>[PYQ]</b>, <b>[P2]</b>, or <b>[HY]</b> at the end of a line to auto-tag!
+    </p>
+    <textarea class="textarea" id="bulk-text" rows="9" placeholder="# General Epidemiology&#10;Case Control vs Cohort Studies [PYQ] [HY]&#10;Blinding & Bias [PYQ]&#10;# Communicable Diseases&#10;Rabies Post Exposure Prophylaxis [PYQ] [P2] [HY]"></textarea>
+  `;
+  const foot = `
+    <button class="btn btn-tonal" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="runBulkImport('${sub.id}')">Import Topics</button>
+  `;
+  openModal(`Bulk Import — ${sub.name}`, body, foot);
+}
+function runBulkImport(subId) {
+  const sub = state.subjects.find(s => s.id === subId);
+  const text = document.getElementById('bulk-text').value;
+  if (!sub || !text.trim()) return;
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let curCh = sub.chapters[sub.chapters.length - 1] || null;
+  let added = 0;
+
+  lines.forEach(line => {
+    if (line.startsWith('#')) {
+      const chName = line.replace(/^#+\s*/, '').trim();
+      curCh = sub.chapters.find(c => c.name.toLowerCase() === chName.toLowerCase());
+      if (!curCh) {
+        curCh = { id: uid('ch'), name: chName, topics: [] };
+        sub.chapters.push(curCh);
+      }
+    } else {
+      if (!curCh) { curCh = { id: uid('ch'), name: 'General', topics: [] }; sub.chapters.push(curCh); }
+      const isPyq = /\[PYQ\]/i.test(line);
+      const paper = /\[P2\]/i.test(line) ? 'P2' : 'P1';
+      const highYield = /\[HY\]/i.test(line);
+      const cleanTitle = line.replace(/\[(PYQ|P1|P2|HY)\]/gi, '').replace(/^[-*•]\s*/, '').trim();
+      if (cleanTitle) {
+        curCh.topics.push(makeTopic(cleanTitle, { isPyq, paper, highYield }));
+        added++;
+      }
+    }
+  });
+  saveState();
+  closeModal();
+  showToast(`Imported ${added} topics into ${sub.short}`);
+  render();
+}
+
+// 3. Add Single Chapter / Topic Modal
+function openAddChapterTopicModal(subId, presetChId = '') {
+  const sub = state.subjects.find(s => s.id === subId);
+  if (!sub) return;
+  const body = `
+    <div class="field">
+      <label class="label">Existing Chapter (or leave blank to create new)</label>
+      <select class="select" id="add-ch-select">
+        <option value="">+ Create New Chapter</option>
+        ${sub.chapters.map(c => `<option value="${c.id}" ${c.id === presetChId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field"><label class="label">New Chapter Name (if creating new)</label><input class="input" id="add-ch-new" placeholder="e.g., Occupational Health"></div>
+    <div class="field"><label class="label">Topic Title</label><input class="input" id="add-top-title" placeholder="e.g., Pneumoconiosis & ESI Act"></div>
+    <div class="flex-row">
+      <label class="chip"><input type="checkbox" id="add-top-pyq" checked style="margin-right:4px;"> University PYQ</label>
+      <select class="select" id="add-top-paper" style="width:auto;"><option value="P1">Paper 1</option><option value="P2">Paper 2</option></select>
+      <label class="chip"><input type="checkbox" id="add-top-hy" style="margin-right:4px;"> High-Yield</label>
+    </div>
+  `;
+  openModal(`Add Topic — ${sub.short}`, body, `<button class="btn btn-tonal" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveAddedTopic('${sub.id}')">Save</button>`);
+}
+function saveAddedTopic(subId) {
+  const sub = state.subjects.find(s => s.id === subId);
+  const chId = document.getElementById('add-ch-select').value;
+  const newChName = document.getElementById('add-ch-new').value.trim();
+  const title = document.getElementById('add-top-title').value.trim();
+  if (!title) { showToast('Enter a topic title'); return; }
+
+  let ch = sub.chapters.find(c => c.id === chId);
+  if (!ch) {
+    ch = { id: uid('ch'), name: newChName || 'General', topics: [] };
+    sub.chapters.push(ch);
+  }
+  ch.topics.push(makeTopic(title, {
+    isPyq: document.getElementById('add-top-pyq').checked,
+    paper: document.getElementById('add-top-paper').value,
+    highYield: document.getElementById('add-top-hy').checked
+  }));
+  saveState();
+  closeModal();
+  showToast('Topic added');
+  render();
+}
+
+// 4. Night Launchpad Modal
+function openNightLaunchpad() {
+  const t1 = state.starterTasks[0]?.text || '';
+  const t2 = state.starterTasks[1]?.text || '';
+  const body = `
+    <p class="muted" style="font-size:12.5px; margin-bottom:12px;">Pick 1–2 non-negotiable tasks before bed so you start tomorrow with zero morning hesitation.</p>
+    <div class="field"><label class="label">Starter Task #1</label><input class="input" id="nl-t1" value="${esc(t1)}" placeholder="e.g., Revise Screening Tests PYQ"></div>
+    <div class="field"><label class="label">Starter Task #2 (Optional)</label><input class="input" id="nl-t2" value="${esc(t2)}" placeholder="e.g., Finish 1 ENT Ear topic"></div>
+  `;
+  openModal('60-Second Night Launchpad', body, `<button class="btn btn-tonal" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveNightLaunchpad()">Lock In Tasks</button>`);
+}
+function saveNightLaunchpad() {
+  const t1 = document.getElementById('nl-t1').value.trim();
+  const t2 = document.getElementById('nl-t2').value.trim();
+  const next = [];
+  if (t1) next.push({ id: uid('st'), text: t1, done: false });
+  if (t2) next.push({ id: uid('st'), text: t2, done: false });
+  state.starterTasks = next;
+  saveState();
+  closeModal();
+  showToast('Starter tasks locked in!');
+  render();
+}
+
+// 5. Reset Card Modal (Weekly / Fortnightly + Forgive & Re-baseline + Permanent Honesty Check)
+function openResetCardModal() {
+  const today = toDateStr();
+  const span = state.settings.resetFrequencyDays || 7;
+  let revs = 0, pyqs = 0, habs = 0;
+  for (let i = 0; i < span; i++) {
+    const l = state.dailyLogs[addDaysStr(today, -i)];
+    if (l) {
+      revs += l.revisionsDone || 0;
+      pyqs += l.pyqsDone || 0;
+      habs += (l.memoryDone ? 1 : 0) + (l.bookDone ? 1 : 0) + (l.customHabitDone ? 1 : 0);
+    }
+  }
+  const tp = getTargetPaceAndBacklog();
+  const body = `
+    <div class="grid-3" style="margin-bottom:14px;">
+      <div style="padding:10px; border-radius:12px; background:var(--emerald-soft); text-align:center;">
+        <div style="font-size:20px; font-weight:800; color:var(--emerald);">${revs}</div>
+        <div class="soft" style="font-size:11px;">Revisions (${span}d)</div>
+      </div>
+      <div style="padding:10px; border-radius:12px; background:var(--primary-soft); text-align:center;">
+        <div style="font-size:20px; font-weight:800; color:var(--primary);">${pyqs}</div>
+        <div class="soft" style="font-size:11px;">PYQs Cleared</div>
+      </div>
+      <div style="padding:10px; border-radius:12px; background:var(--violet-soft); text-align:center;">
+        <div style="font-size:20px; font-weight:800; color:var(--violet);">${habs}</div>
+        <div class="soft" style="font-size:11px;">Habit Checkoffs</div>
+      </div>
+    </div>
+
+    <div style="padding:12px; border-radius:13px; background:var(--surface-2); margin-bottom:14px;">
+      <div class="flex-between">
+        <div>
+          <div class="fw-700">Current Backlog Debt: ${tp.backlogDebt} topics</div>
+          <div class="soft" style="font-size:12px;">Adjusted pace: ${tp.adjustedPace} topics/day</div>
+        </div>
+        <button class="btn btn-amber-soft btn-xs" onclick="forgiveAndRebaseline()">Forgive &amp; Re-baseline</button>
+      </div>
+    </div>
+
+    <div style="padding:14px; border-radius:13px; border:1px solid var(--border);">
+      <div class="fw-700" style="margin-bottom:4px;">Base-Source Honesty Check</div>
+      <p class="muted" style="font-size:12.5px; margin-bottom:10px;">Did you stick to Marrow + PYQs over the last ${span} days?</p>
+      <div class="flex-row">
+        <button class="btn btn-emerald btn-sm" onclick="completeResetCard(true)">Yes, stuck to base source</button>
+        <button class="btn btn-rose-soft btn-sm" onclick="completeResetCard(false)">Got pulled into extra sources</button>
+      </div>
+    </div>
+  `;
+  openModal(`${span === 15 ? 'Fortnightly' : 'Weekly'} Reset Card`, body);
+}
+function forgiveAndRebaseline() {
+  const today = toDateStr();
+  const tp = getTargetPaceAndBacklog();
+  state.targetPlan.startDate = today;
+  state.targetPlan.plannedPerDay = Math.max(0.5, tp.adjustedPace);
+  saveState();
+  showToast('Backlog forgiven & pace cleanly re-baselined!');
+  openResetCardModal();
+  render();
+}
+function completeResetCard(stuckToBase) {
+  const today = toDateStr();
+  state.lastResetDate = today;
+  state.resetHistory.unshift({ id: uid('rs'), date: today, stuckToBase });
+  saveState();
+  closeModal();
+  showToast(stuckToBase ? 'Honesty check saved — awesome discipline!' : 'Logged honestly. Fresh slate starts now!');
+  render();
+}
+
+// 6. Smart Book & Custom Habit Modals
+function openBookModal() {
+  const b = state.book;
+  const body = `
+    <div class="field"><label class="label">Book Name</label><input class="input" id="bk-title" value="${esc(b.title)}" placeholder="e.g., Deep Work"></div>
+    <div class="grid-3" style="gap:10px;">
+      <div class="field"><label class="label">Total Pages</label><input class="input" type="number" id="bk-total" value="${b.totalPages || 250}" min="1"></div>
+      <div class="field"><label class="label">Current Page</label><input class="input" type="number" id="bk-cur" value="${b.currentPage || 0}" min="0"></div>
+      <div class="field"><label class="label">Daily Goal</label><input class="input" type="number" id="bk-goal" value="${b.dailyGoal || 15}" min="1"></div>
+    </div>
+  `;
+  openModal('Smart Book Tracker', body, `<button class="btn btn-tonal" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveBookModal()">Save Book</button>`);
+}
+function saveBookModal() {
+  state.book = {
+    title: document.getElementById('bk-title').value.trim(),
+    totalPages: Math.max(1, parseInt(document.getElementById('bk-total').value, 10) || 200),
+    currentPage: Math.max(0, parseInt(document.getElementById('bk-cur').value, 10) || 0),
+    dailyGoal: Math.max(1, parseInt(document.getElementById('bk-goal').value, 10) || 10)
+  };
+  saveState();
+  closeModal();
+  showToast('Book tracker updated');
+  render();
+}
+function openCustomHabitModal() {
+  const body = `<div class="field"><label class="label">Custom Habit Name</label><input class="input" id="chab-title" value="${esc(state.customHabit.title)}"></div>`;
+  openModal('Edit Custom Habit', body, `<button class="btn btn-tonal" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveCustomHabit()">Save</button>`);
+}
+function saveCustomHabit() {
+  const v = document.getElementById('chab-title').value.trim();
+  if (v) { state.customHabit.title = v; saveState(); }
+  closeModal();
+  render();
+}
+
+// 7. Target Setter Modal
+function openTargetSetterModal() {
+  const p = state.targetPlan;
+  const body = `
+    <div class="field"><label class="label">Target Completion Date (Primary Focus)</label><input class="input" type="date" id="tp-target" value="${p.targetDate}"></div>
+    <div class="field"><label class="label">Original Planned Pace (topics/day)</label><input class="input" type="number" step="0.5" min="0.5" id="tp-pace" value="${p.plannedPerDay}"></div>
+    <div class="field"><label class="label">Plan Start Date</label><input class="input" type="date" id="tp-start" value="${p.startDate}"></div>
+  `;
+  openModal('Adjust Target Plan', body, `<button class="btn btn-tonal" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveTargetPlan()">Save</button>`);
+}
+function saveTargetPlan() {
+  state.targetPlan.targetDate = document.getElementById('tp-target').value || state.targetPlan.targetDate;
+  state.targetPlan.plannedPerDay = Math.max(0.5, parseFloat(document.getElementById('tp-pace').value) || 2);
+  state.targetPlan.startDate = document.getElementById('tp-start').value || state.targetPlan.startDate;
+  saveState();
+  closeModal();
+  render();
+}
+
+// 8. Exam Create / Edit & Chapter Breakdown Modals
+let examDraftPapers = [];
+function openExamModal(examId = null) {
+  const ex = examId ? state.exams.find(e => e.id === examId) : null;
+  examDraftPapers = ex ? ex.papers.map(p => ({ ...p })) : [{ id: uid('pap'), label: 'Paper 1', date: addDaysStr(toDateStr(), 14) }];
+  const selectedSubs = ex ? ex.subjectIds : state.subjects.filter(s => s.lane === 'Primary Focus').map(s => s.id);
+
+  const body = `
+    <div class="grid-2" style="gap:10px;">
+      <div class="field"><label class="label">Exam Name</label><input class="input" id="ex-name" value="${esc(ex?.name || '')}" placeholder="e.g., 3rd Prof SA-3"></div>
+      <div class="field"><label class="label">Type</label><select class="select" id="ex-type"><option value="SA" ${ex?.type === 'SA' ? 'selected' : ''}>SA (15d countdown)</option><option value="Prof" ${ex?.type === 'Prof' ? 'selected' : ''}>Prof (30d countdown)</option></select></div>
+    </div>
+    <div class="field">
+      <div class="flex-between"><label class="label" style="margin:0;">Individual Paper Dates</label><button type="button" class="btn btn-soft btn-xs" onclick="addPaperRow()">+ Paper</button></div>
+      <div id="ex-papers-list" class="mt-1"></div>
+    </div>
+    <div class="field">
+      <label class="label">Included Subjects</label>
+      <div class="chip-row" style="max-height:130px; overflow-y:auto;">
+        ${state.subjects.map(s => `<label class="chip"><input type="checkbox" class="ex-sub-cb" value="${s.id}" ${selectedSubs.includes(s.id) ? 'checked' : ''} style="margin-right:4px;">${esc(s.short)}</label>`).join('')}
+      </div>
+    </div>
+  `;
+  openModal(ex ? 'Edit Exam' : 'Add Upcoming SA / Prof', body, `<button class="btn btn-tonal" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveExamModal('${examId || ''}')">Save Exam</button>`, true);
+  renderPaperRows();
+}
+function renderPaperRows() {
+  document.getElementById('ex-papers-list').innerHTML = examDraftPapers.map((p, idx) => `
+    <div class="flex-row" style="flex-wrap:nowrap; margin-bottom:6px;">
+      <input class="input" value="${esc(p.label)}" oninput="examDraftPapers[${idx}].label=this.value" placeholder="Paper name">
+      <input class="input" type="date" style="width:155px;" value="${p.date}" oninput="examDraftPapers[${idx}].date=this.value">
+      <button class="icon-btn" onclick="examDraftPapers.splice(${idx},1); renderPaperRows();">${ICONS.trash}</button>
+    </div>
+  `).join('');
+}
+function addPaperRow() {
+  examDraftPapers.push({ id: uid('pap'), label: `Paper ${examDraftPapers.length + 1}`, date: addDaysStr(toDateStr(), 16) });
+  renderPaperRows();
+}
+function saveExamModal(examId) {
+  const name = document.getElementById('ex-name').value.trim();
+  if (!name) { showToast('Enter exam name'); return; }
+  const type = document.getElementById('ex-type').value;
+  const subjectIds = [...document.querySelectorAll('.ex-sub-cb:checked')].map(c => c.value);
+  const papers = examDraftPapers.filter(p => p.label.trim() && p.date);
+  if (examId) {
+    const ex = state.exams.find(e => e.id === examId);
+    if (ex) { ex.name = name; ex.type = type; ex.subjectIds = subjectIds; ex.papers = papers; }
+  } else {
+    state.exams.push({ id: uid('ex'), name, type, subjectIds, papers });
+  }
+  saveState();
+  closeModal();
+  showToast('Exam saved');
+  render();
+}
+function deleteExam(id) {
+  state.exams = state.exams.filter(e => e.id !== id);
+  saveState();
+  render();
+}
+
+function openExamBreakdownModal(examId) {
+  const ex = state.exams.find(e => e.id === examId);
+  if (!ex) return;
+  const st = calcExamUniversityStats(ex);
+  const grouped = {};
+  st.topics.forEach(({ sub, ch, top }) => {
+    const key = `${sub.short} — ${ch.name}`;
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push({ sub, ch, top });
+  });
+  const body = `
+    <div class="flex-between" style="margin-bottom:12px;">
+      <span class="badge badge-emerald">Ready: ${st.ready}</span>
+      <span class="badge badge-amber">1st Read: ${st.firstRead}</span>
+      <span class="badge badge-muted">Pending: ${st.notStarted}</span>
+    </div>
+    ${Object.keys(grouped).length ? Object.entries(grouped).map(([heading, list]) => `
+      <div style="margin-bottom:14px;">
+        <div class="fw-700" style="font-size:13px; margin-bottom:6px;">${esc(heading)}</div>
+        ${list.map(({ sub, ch, top }) => {
+          const status = (top.revisions >= 2 || top.lastDiff === 'Easy') ? 'Ready' : top.revisions === 1 ? '1st Read' : 'Pending';
+          const cls = status === 'Ready' ? 'badge-emerald' : status === '1st Read' ? 'badge-amber' : 'badge-muted';
+          return `
+            <div class="list-item" style="padding:8px 10px;">
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:500;">${esc(top.title)}</div>
+                <div class="soft" style="font-size:11px;">${top.paper} &middot; R${top.revisions}</div>
+              </div>
+              <div class="flex-row" style="gap:5px;">
+                <span class="badge ${cls}">${status}</span>
+                <button class="btn btn-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Medium'); openExamBreakdownModal('${ex.id}')">+Rev</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `).join('') : `<p class="muted">No University PYQ topics tagged in the selected subjects yet.</p>`}
+  `;
+  openModal(`${ex.name} — University PYQ Breakdown`, body, `<button class="btn btn-primary" onclick="closeModal()">Close</button>`, true);
+}
+
+/* ============================================================================
+   FREEZE-BREAKER CALM OVERLAY (NO POST-SESSION RATING)
+   ============================================================================ */
+function openFreezeBreaker() {
+  pickFreezeTask(false);
+  resetFreezeTimer();
+  document.getElementById('freeze-overlay').classList.add('open');
+}
+function closeFreezeBreaker() {
+  stopFreezeTimer();
+  document.getElementById('freeze-overlay').classList.remove('open');
+}
+function pickFreezeTask(swap) {
+  const pool = allTopicsFlat().filter(({ sub, top }) =>
+    (sub.lane === 'Primary Focus' || sub.lane === 'Keep-Alive') && (top.redFlags.length >= 2 || top.isPyq)
+  );
+  if (!pool.length) {
+    ui.freezeTask = null;
+    document.getElementById('freeze-task-box').innerHTML = `<div class="fw-600">Pick any 1 short PYQ note and read for 15 minutes.</div>`;
+    return;
+  }
+  // Prefer repeat offenders or swap randomly
+  const idx = swap ? Math.floor(Math.random() * pool.length) : 0;
+  ui.freezeTask = pool[idx];
+  const { sub, ch, top } = ui.freezeTask;
+  document.getElementById('freeze-task-box').innerHTML = `
+    <div class="flex-row" style="gap:6px; margin-bottom:4px;">
+      <span class="badge badge-primary">${esc(sub.short)}</span>
+      ${top.redFlags.length >= 2 ? `<span class="badge badge-rose">Repeat Offender</span>` : `<span class="badge badge-emerald">PYQ ${top.paper}</span>`}
+    </div>
+    <div class="fw-700" style="font-size:15.5px;">${esc(top.title)}</div>
+    <div class="soft" style="font-size:12px;">${esc(ch.name)}</div>
+  `;
+}
+function renderFreezeDigits() {
+  const m = String(Math.floor(ui.freezeSec / 60)).padStart(2, '0');
+  const s = String(ui.freezeSec % 60).padStart(2, '0');
+  document.getElementById('freeze-timer-display').textContent = `${m}:${s}`;
+}
+function toggleFreezeTimer() {
+  if (ui.freezeRunning) {
+    stopFreezeTimer();
+  } else {
+    ui.freezeRunning = true;
+    document.getElementById('freeze-start-btn').textContent = 'Pause';
+    ui.freezeTimerId = setInterval(() => {
+      if (ui.freezeSec > 0) { ui.freezeSec--; renderFreezeDigits(); }
+      else { stopFreezeTimer(); showToast('15 minutes complete — momentum unlocked!'); }
+    }, 1000);
+  }
+}
+function stopFreezeTimer() {
+  ui.freezeRunning = false;
+  clearInterval(ui.freezeTimerId);
+  const b = document.getElementById('freeze-start-btn');
+  if (b) b.textContent = 'Start 15m Timer';
+}
+function resetFreezeTimer() {
+  stopFreezeTimer();
+  ui.freezeSec = 900;
+  renderFreezeDigits();
+}
+function completeFreezeTask() {
+  stopFreezeTimer();
+  if (ui.freezeTask) {
+    const { sub, ch, top } = ui.freezeTask;
+    rateTopic(sub.id, ch.id, top.id, 'Medium');
+  } else {
+    const log = getTodayLog();
+    log.revisionsDone = (log.revisionsDone || 0) + 1;
+    saveState();
+  }
+  closeFreezeBreaker();
+  render();
+}
+
+/* ============================================================================
+   SETTINGS MODAL, SMART NOTIFICATIONS, .ICS EXPORT & JSON BACKUP
+   ============================================================================ */
+function openSettings() {
+  const s = state.settings;
+  const body = `
+    <!-- Notifications -->
+    <div style="margin-bottom:18px;">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <div class="card-title">${ICONS.bell} Offline Reminder Schedule</div>
+        <label class="switch-wrap" onclick="state.settings.deviceNotificationsOn=!state.settings.deviceNotificationsOn; saveState(); openSettings();">
+          <span class="soft" style="font-size:11.5px;">This Device</span>
+          <span class="switch ${s.deviceNotificationsOn ? 'on' : ''}"></span>
+        </label>
+      </div>
+      <p class="muted" style="font-size:12px; margin-bottom:10px;">Smart suppression rules prevent nagging once tasks are done. Export to your Android Calendar (.ics) for guaranteed offline alarms.</p>
+
+      ${s.notifications.map((n, idx) => `
+        <div class="list-item" style="flex-direction:column; align-items:stretch; gap:6px;">
+          <div class="flex-between">
+            <label class="flex-row" style="cursor:pointer;">
+              <input type="checkbox" ${n.enabled ? 'checked' : ''} onchange="state.settings.notifications[${idx}].enabled=this.checked; saveState();">
+              <span class="fw-600" style="font-size:13px;">${esc(n.label)}</span>
+            </label>
+            <input class="input" type="time" style="width:115px; padding:4px 8px; font-size:12px;" value="${n.time}" onchange="state.settings.notifications[${idx}].time=this.value; saveState();">
+          </div>
+          <div class="flex-between" style="font-size:11.5px;">
+            <span class="soft">${esc(n.rule)}</span>
+            ${n.id === 'n_post' ? `<label class="soft" style="cursor:pointer;"><input type="checkbox" ${n.collegeDaysOnly ? 'checked' : ''} onchange="state.settings.notifications[${idx}].collegeDaysOnly=this.checked; saveState();"> Mon–Sat only</label>` : ''}
+          </div>
+        </div>
+      `).join('')}
+
+      <!-- Custom Reminders (up to 3) -->
+      <div class="flex-between mt-2" style="margin-bottom:6px;">
+        <span class="label" style="margin:0;">Custom Reminders (${s.customReminders.length}/3)</span>
+        ${s.customReminders.length < 3 ? `<button class="btn btn-soft btn-xs" onclick="addCustomReminder()">+ Custom</button>` : ''}
+      </div>
+      ${s.customReminders.map((c, idx) => `
+        <div class="flex-row" style="flex-wrap:nowrap; margin-bottom:6px;">
+          <input type="checkbox" ${c.enabled ? 'checked' : ''} onchange="state.settings.customReminders[${idx}].enabled=this.checked; saveState();">
+          <input class="input" style="padding:5px 8px; font-size:12.5px;" value="${esc(c.label)}" oninput="state.settings.customReminders[${idx}].label=this.value; saveState();">
+          <input class="input" type="time" style="width:112px; padding:5px 8px; font-size:12px;" value="${c.time}" onchange="state.settings.customReminders[${idx}].time=this.value; saveState();">
+          <button class="icon-btn" style="width:28px;height:28px;" onclick="state.settings.customReminders.splice(${idx},1); saveState(); openSettings();">${ICONS.trash}</button>
+        </div>
+      `).join('')}
+
+      <button class="btn btn-primary btn-sm mt-2" style="width:100%;" onclick="exportRemindersICS()">Export Offline Reminders (.ics Calendar File)</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Exam Cutoffs, Spaced Intervals & Reset Cadence -->
+    <div class="card-title" style="margin-bottom:10px;">Rules &amp; Intervals</div>
+    <div class="grid-2" style="gap:10px;">
+      <div class="field"><label class="label">SA Countdown (days)</label><input class="input" type="number" min="1" max="60" value="${s.saCountdownDays}" onchange="state.settings.saCountdownDays=Math.max(1,+this.value||15); saveState(); render();"></div>
+      <div class="field"><label class="label">Prof Countdown (days)</label><input class="input" type="number" min="1" max="90" value="${s.profCountdownDays}" onchange="state.settings.profCountdownDays=Math.max(1,+this.value||30); saveState(); render();"></div>
+    </div>
+    <div class="grid-3" style="gap:10px;">
+      <div class="field"><label class="label">Hard (days)</label><input class="input" type="number" min="1" value="${s.intervals.Hard}" onchange="state.settings.intervals.Hard=Math.max(1,+this.value||3); saveState(); render();"></div>
+      <div class="field"><label class="label">Medium (days)</label><input class="input" type="number" min="1" value="${s.intervals.Medium}" onchange="state.settings.intervals.Medium=Math.max(1,+this.value||7); saveState(); render();"></div>
+      <div class="field"><label class="label">Easy (days)</label><input class="input" type="number" min="1" value="${s.intervals.Easy}" onchange="state.settings.intervals.Easy=Math.max(1,+this.value||15); saveState(); render();"></div>
+    </div>
+    <div class="grid-2" style="gap:10px; align-items:center;">
+      <div class="field">
+        <label class="label">Reset Card Cadence</label>
+        <select class="select" onchange="state.settings.resetFrequencyDays=+this.value; saveState(); render();">
+          <option value="7" ${s.resetFrequencyDays === 7 ? 'selected' : ''}>Weekly (Every 7 days)</option>
+          <option value="15" ${s.resetFrequencyDays === 15 ? 'selected' : ''}>Fortnightly (Every 15 days)</option>
+        </select>
+      </div>
+      <label class="switch-wrap" onclick="state.settings.autoPurgeParking21d=!state.settings.autoPurgeParking21d; saveState(); openSettings();">
+        <span class="switch ${s.autoPurgeParking21d ? 'on' : ''}"></span>
+        <span style="font-size:12.5px;">Auto-purge Parking Lot (21d)</span>
+      </label>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Backup / Sync & Demo Reset -->
+    <div class="card-title" style="margin-bottom:10px;">Phone &harr; Tablet Backup &amp; Data</div>
+    <div class="grid-2" style="gap:8px; margin-bottom:10px;">
+      <button class="btn btn-soft btn-sm" onclick="exportJsonBackup()">Export JSON Backup</button>
+      <label class="btn btn-tonal btn-sm" style="cursor:pointer;">
+        Import JSON Backup
+        <input type="file" accept=".json" style="display:none;" onchange="importJsonBackup(event)">
+      </label>
+    </div>
+    <div class="grid-2" style="gap:8px;">
+      <button class="btn btn-amber-soft btn-sm" onclick="confirmAction('Clear Demo Progress?', 'Resets revisions, Red Flags, GTs, and daily logs to zero while keeping your 19-subject syllabus structure.', clearDemoProgress)">Reset Demo Progress</button>
+      <button class="btn btn-tonal btn-sm" onclick="confirmAction('Restore Sample Demo Data?', 'Replaces current data with fresh realistic 3rd Prof & 2nd Prof demo data.', restoreSampleDemo)">Load Demo Data</button>
+    </div>
+  `;
+  openModal('Settings, Reminders & Sync', body, `<button class="btn btn-primary" onclick="closeModal()">Done</button>`, true);
+}
+
+function addCustomReminder() {
+  if (state.settings.customReminders.length >= 3) return;
+  state.settings.customReminders.push({ id: uid('cr'), label: 'Custom Study Cue', time: '19:00', enabled: true });
+  saveState();
+  openSettings();
+}
+
+function exportRemindersICS() {
+  const pad2 = n => String(n).padStart(2, '0');
+  const today = new Date();
+  const ymd = `${today.getFullYear()}${pad2(today.getMonth() + 1)}${pad2(today.getDate())}`;
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//MedTracker V1.0//Offline Reminders//EN',
+    'CALSCALE:GREGORIAN'
+  ];
+
+  const pushEvent = (uidStr, title, desc, hhmm, rrule, dateOverride = null) => {
+    const [hh, mm] = (hhmm || '09:00').split(':');
+    const dt = `${dateOverride || ymd}T${hh}${mm}00`;
+    lines.push('BEGIN:VEVENT');
+    lines.push(`UID:${uidStr}@medtracker.local`);
+    lines.push(`DTSTART:${dt}`);
+    lines.push(`DURATION:PT10M`);
+    if (rrule) lines.push(`RRULE:${rrule}`);
+    lines.push(`SUMMARY:MedTracker — ${title}`);
+    lines.push(`DESCRIPTION:${desc}`);
+    lines.push('BEGIN:VALARM');
+    lines.push('TRIGGER:PT0M');
+    lines.push('ACTION:DISPLAY');
+    lines.push(`DESCRIPTION:${title}`);
+    lines.push('END:VALARM');
+    lines.push('END:VEVENT');
+  };
+
+  state.settings.notifications.filter(n => n.enabled).forEach(n => {
+    const rrule = n.collegeDaysOnly ? 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA' : 'FREQ=DAILY';
+    pushEvent(n.id, n.label, `${n.desc} (${n.rule})`, n.time, rrule);
+  });
+
+  state.settings.customReminders.filter(c => c.enabled).forEach(c => {
+    pushEvent(c.id, c.label, 'Custom MedTracker reminder', c.time, 'FREQ=DAILY');
+  });
+
+  // Add Paper-Eve Volatile Alerts (7:00 PM night before each paper)
+  state.exams.forEach(ex => {
+    (ex.papers || []).forEach(p => {
+      if (!p.date) return;
+      const eve = addDaysStr(p.date, -1).replace(/-/g, '');
+      pushEvent(`eve_${p.id}`, `Paper-Eve Volatile List: ${p.label}`, `Review starred Volatile List for ${ex.name}`, '19:00', null, eve);
+    });
+  });
+
+  lines.push('END:VCALENDAR');
+  downloadFile(`MedTracker_Reminders_${toDateStr()}.ics`, lines.join('\r\n'), 'text/calendar');
+  showToast('Offline .ics reminders exported — tap to import into Calendar!');
+}
+
+function exportJsonBackup() {
+  downloadFile(`MedTracker_Backup_${toDateStr()}.json`, JSON.stringify(state, null, 2), 'application/json');
+  showToast('Backup JSON downloaded');
+}
+
+function importJsonBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!parsed.subjects || !parsed.settings) throw new Error('Invalid backup');
+      state = parsed;
+      saveState();
+      applyTheme();
+      closeModal();
+      render();
+      showToast('Backup imported successfully!');
+    } catch (err) {
+      showToast('Invalid backup JSON file.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// Custom in-app Confirm Modal (never uses native confirm/alert)
+let pendingConfirmFn = null;
+function confirmAction(title, msg, fn) {
+  pendingConfirmFn = fn;
+  openModal(title, `<p class="muted">${esc(msg)}</p>`, `<button class="btn btn-tonal" onclick="closeModal()">Cancel</button><button class="btn btn-rose" onclick="runPendingConfirm()">Confirm</button>`);
+}
+function runPendingConfirm() {
+  const fn = pendingConfirmFn;
+  pendingConfirmFn = null;
+  closeModal();
+  if (fn) fn();
+}
+
+function clearDemoProgress() {
+  state.subjects.forEach(s => s.chapters.forEach(c => c.topics.forEach(t => {
+    t.revisions = 0; t.lastDiff = null; t.lastReviewed = null; t.nextReview = null; t.volatile = false; t.redFlags = [];
+  })));
+  state.dailyLogs = {};
+  state.grandTests = [];
+  state.starterTasks = [];
+  state.parkingLot = [];
+  state.resetHistory = [];
+  state.lastResetDate = toDateStr();
+  state.targetPlan.startDate = toDateStr();
+  saveState();
+  showToast('Demo progress cleared — your 19-subject syllabus is intact!');
+  render();
+}
+
+function restoreSampleDemo() {
+  const theme = state.theme;
+  state = createInitialState(true);
+  state.theme = theme;
+  saveState();
+  applyTheme();
+  showToast('Sample demo data restored');
+  render();
+}
+
+/* ============================================================================
+   BOOT
+   ============================================================================ */
+(function init() {
+  document.getElementById('brand-logo-rail').innerHTML = ICONS.pulse;
+  document.getElementById('brand-logo-mobile').innerHTML = ICONS.pulse;
+  document.getElementById('ico-rail-settings').innerHTML = ICONS.settings;
+  document.getElementById('mobile-settings-btn').innerHTML = ICONS.settings;
+  document.getElementById('modal-close-btn').innerHTML = ICONS.close;
+
+  applyTheme();
+  renderNav();
+  render();
+})();
+</script>
+</body>
+</html>
