@@ -738,8 +738,8 @@ if ('serviceWorker' in navigator) {
     border-radius: 0 999px 999px 0;
     background: var(--m-bg, linear-gradient(90deg, rgba(14, 18, 13, 0.74) 0%, rgba(12, 16, 12, 0.91) 24px, rgba(12, 16, 12, 0.93) 100%));
     color: #f8fafc;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-top: 1.15px solid var(--m-border, rgba(212, 166, 72, 0.44));
     border-right: 1.15px solid var(--m-border, rgba(212, 166, 72, 0.44));
     border-bottom: 1.15px solid var(--m-border, rgba(212, 166, 72, 0.44));
@@ -843,8 +843,8 @@ if ('serviceWorker' in navigator) {
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.90);
     color: #f8fafc;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(148, 163, 184, 0.35);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
     overflow: hidden;
@@ -1009,30 +1009,28 @@ if ('serviceWorker' in navigator) {
   .svg-spin-slow { animation: spin360 7s linear infinite; transform-origin: center; }
   .svg-pulse { animation: iconPulse 1.6s ease-in-out infinite; transform-origin: center; }
 
-  /* Flowing Magic Card Ripple on the tapped topic/habit card */
+  /* Subtle single-fade confirmation on tapped topic/habit card (no bounce, no double blink) */
   .topic-row, .list-item { position: relative; }
   .card-magic-flash {
-    z-index: 2;
     overflow: hidden;
-    animation: cardAuraPulse 0.95s ease-out;
+    animation: cardSubtleBorder 0.52s ease-out forwards;
   }
   .card-magic-flash::after {
     content: "";
     position: absolute;
-    inset: -2px;
+    inset: 0;
     border-radius: inherit;
-    background: linear-gradient(105deg, transparent 15%, var(--card-magic-c1, rgba(56,189,248,0.45)) 48%, var(--card-magic-c2, rgba(255,255,255,0.4)) 55%, transparent 82%);
-    background-size: 240% 100%;
+    background: var(--card-magic-tint, rgba(56, 189, 248, 0.07));
     pointer-events: none;
-    animation: cardMagicSweep 0.85s ease-out forwards;
+    animation: cardSubtleWash 0.52s ease-out forwards;
   }
-  .card-magic-jarvis { --card-magic-c1: rgba(56, 224, 255, 0.50); --card-magic-c2: rgba(224, 250, 255, 0.54); border-color: #38e0ff !important; box-shadow: 0 0 0 2px rgba(56, 224, 255, 0.34), 0 0 18px rgba(14, 165, 233, 0.32); }
-  .card-magic-jarvis-gold { --card-magic-c1: rgba(255, 184, 46, 0.52); --card-magic-c2: rgba(255, 242, 198, 0.54); border-color: #f59e0b !important; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.36), 0 0 20px rgba(217, 119, 6, 0.34); }
-  .card-magic-strange { --card-magic-c1: rgba(46, 230, 114, 0.52); --card-magic-c2: rgba(255, 212, 112, 0.50); border-color: #2ee672 !important; box-shadow: 0 0 0 2px rgba(46, 230, 114, 0.34), 0 0 20px rgba(218, 168, 66, 0.32); }
-  .card-magic-strange-cloak { --card-magic-c1: rgba(228, 42, 54, 0.54); --card-magic-c2: rgba(248, 202, 108, 0.52); border-color: #e4323c !important; box-shadow: 0 0 0 2px rgba(228, 42, 54, 0.36), 0 0 20px rgba(240, 182, 74, 0.32); }
-  .card-magic-wanda { --card-magic-c1: rgba(244, 34, 62, 0.54); --card-magic-c2: rgba(255, 118, 136, 0.48); border-color: #f4223e !important; box-shadow: 0 0 0 2px rgba(244, 34, 62, 0.38), 0 0 22px rgba(244, 34, 62, 0.36); }
-  .card-magic-billy { --card-magic-c1: rgba(56, 178, 255, 0.52); --card-magic-c2: rgba(186, 236, 255, 0.54); border-color: #38b2ff !important; box-shadow: 0 0 0 2px rgba(56, 178, 255, 0.38), 0 0 22px rgba(59, 130, 246, 0.36); }
-  .card-magic-doom { --card-magic-c1: rgba(40, 219, 105, 0.52); --card-magic-c2: rgba(214, 255, 228, 0.48); border-color: #28db69 !important; box-shadow: 0 0 0 2px rgba(40, 219, 105, 0.36), 0 0 22px rgba(22, 163, 74, 0.34); }
+  .card-magic-jarvis        { --card-magic-border: rgba(56, 224, 255, 0.36); --card-magic-tint: rgba(56, 224, 255, 0.065); }
+  .card-magic-jarvis-gold   { --card-magic-border: rgba(245, 158, 11, 0.36); --card-magic-tint: rgba(245, 158, 11, 0.065); }
+  .card-magic-strange       { --card-magic-border: rgba(46, 230, 114, 0.34); --card-magic-tint: rgba(46, 230, 114, 0.06); }
+  .card-magic-strange-cloak { --card-magic-border: rgba(228, 50, 60, 0.34);  --card-magic-tint: rgba(228, 50, 60, 0.06); }
+  .card-magic-wanda         { --card-magic-border: rgba(244, 34, 62, 0.34);  --card-magic-tint: rgba(244, 34, 62, 0.06); }
+  .card-magic-billy         { --card-magic-border: rgba(56, 178, 255, 0.36); --card-magic-tint: rgba(56, 178, 255, 0.065); }
+  .card-magic-doom          { --card-magic-border: rgba(40, 219, 105, 0.34); --card-magic-tint: rgba(40, 219, 105, 0.06); }
 
   /* FSRS Forgot Button & Settings Persona Cards */
   .btn-forgot-soft { background: rgba(148, 163, 184, 0.18); color: var(--rose); border: 1px solid rgba(217, 63, 87, 0.32); }
@@ -1070,13 +1068,15 @@ if ('serviceWorker' in navigator) {
     0%   { background-position: 200% 0; }
     100% { background-position: -120% 0; }
   }
-  @keyframes cardMagicSweep {
-    0% { background-position: 180% 0; opacity: 0.95; }
-    100% { background-position: -120% 0; opacity: 0; }
+  @keyframes cardSubtleBorder {
+    0%   { border-color: var(--border); }
+    24%  { border-color: var(--card-magic-border, var(--primary)); }
+    100% { border-color: var(--border); }
   }
-  @keyframes cardAuraPulse {
-    0% { transform: scale(1.006); }
-    100% { transform: scale(1); }
+  @keyframes cardSubtleWash {
+    0%   { opacity: 0; }
+    24%  { opacity: 1; }
+    100% { opacity: 0; }
   }
   @keyframes spin360 {
     from { transform: rotate(0deg); }
@@ -3105,6 +3105,8 @@ const pillCtrl = {
   activePerimStop: null,
   activePerimResize: null,
   dismissTimer: null,
+  exitTimer: null,
+  mountRaf: null,
   lastFamilyByPersona: {},
   lastVariantByFamily: {}
 };
@@ -3236,7 +3238,7 @@ function mountOpenUBlendedPerimeter(canvas, shellEl, colAccent, colCore, sweepDu
     const rect = shellEl.getBoundingClientRect();
     boxW = Math.max(80, rect.width);
     boxH = Math.max(40, rect.height);
-    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const pw = Math.round((boxW + PAD * 2) * dpr);
     const ph = Math.round((boxH + PAD * 2) * dpr);
@@ -3313,7 +3315,7 @@ function mountOpenUBlendedPerimeter(canvas, shellEl, colAccent, colCore, sweepDu
   }
 
   function renderOpenRibbonToBuf(sCenter, span, halfW, peakAlpha, blendZone, useHotCore) {
-    const STEPS = 36;
+    const STEPS = 24;
     const sStart = sCenter - span * 0.5;
     const sEnd   = sCenter + span * 0.5;
     const visStart = Math.max(0, sStart);
@@ -3378,20 +3380,18 @@ function mountOpenUBlendedPerimeter(canvas, shellEl, colAccent, colCore, sweepDu
     const travelSpan = 1.0 + span * 1.15;
     const sCenter = -span * 0.55 + phase * travelSpan;
 
-    if (renderOpenRibbonToBuf(sCenter, span * 1.12, 1.55, 0.78, 0.34, false)) {
-      ctx.save();
-      ctx.filter = `blur(${(2.4 * dpr).toFixed(1)}px)`;
-      ctx.globalAlpha = 0.80;
-      ctx.drawImage(buf, 0, 0);
-      ctx.restore();
-    }
-
-    if (renderOpenRibbonToBuf(sCenter, span, 0.82, 0.96, 0.30, true)) {
-      ctx.save();
-      ctx.filter = 'none';
+    // Layered unblurred soft glow passes (avoids heavy per-frame ctx.filter Gaussian blur on mobile GPUs)
+    if (renderOpenRibbonToBuf(sCenter, span * 1.16, 3.6, 0.22, 0.38, false)) {
       ctx.globalAlpha = 1.0;
       ctx.drawImage(buf, 0, 0);
-      ctx.restore();
+    }
+    if (renderOpenRibbonToBuf(sCenter, span * 1.08, 1.9, 0.44, 0.34, false)) {
+      ctx.globalAlpha = 1.0;
+      ctx.drawImage(buf, 0, 0);
+    }
+    if (renderOpenRibbonToBuf(sCenter, span, 0.82, 0.96, 0.30, true)) {
+      ctx.globalAlpha = 1.0;
+      ctx.drawImage(buf, 0, 0);
     }
 
     rafId = requestAnimationFrame(frame);
@@ -3467,12 +3467,15 @@ let pendingCardMagic = null;
 
 function dismissMagicPill() {
   clearTimeout(pillCtrl.dismissTimer);
+  clearTimeout(pillCtrl.exitTimer);
+  if (pillCtrl.mountRaf) { cancelAnimationFrame(pillCtrl.mountRaf); pillCtrl.mountRaf = null; }
   const host = document.getElementById('magic-pill-host');
   if (!host) { stopActivePillEngines(); return; }
   const pill = host.querySelector('.magic-pill-v2, .magic-pill-stealth');
   if (pill) {
     pill.classList.add('pill-out');
-    setTimeout(() => {
+    pillCtrl.exitTimer = setTimeout(() => {
+      pillCtrl.exitTimer = null;
       stopActivePillEngines();
       if (host) host.innerHTML = '';
     }, 260);
@@ -3486,6 +3489,8 @@ function showMagicPill({ personaKey, pick, theme, line, meta, undoId }) {
   const host = document.getElementById('magic-pill-host');
   if (!host) return;
   clearTimeout(pillCtrl.dismissTimer);
+  clearTimeout(pillCtrl.exitTimer);
+  pillCtrl.exitTimer = null;
   stopActivePillEngines();
 
   const p = PERSONA_DEFS[personaKey];
@@ -3538,11 +3543,19 @@ function showMagicPill({ personaKey, pick, theme, line, meta, undoId }) {
   pillCtrl.dismissTimer = setTimeout(dismissMagicPill, 5000);
 }
 
+function scheduleMagicPill(payload) {
+  if (pillCtrl.mountRaf) cancelAnimationFrame(pillCtrl.mountRaf);
+  pillCtrl.mountRaf = requestAnimationFrame(() => {
+    pillCtrl.mountRaf = null;
+    showMagicPill(payload);
+  });
+}
+
 function triggerCelebration(eventType, opts = {}) {
   const personaKey = state.settings.persona || 'strange';
   const p = PERSONA_DEFS[personaKey];
   if (!p) {
-    showMagicPill({ personaKey: 'stealth', pick: null, theme: null, line: 'Updated', meta: opts.meta || '', undoId: opts.undoId || null });
+    scheduleMagicPill({ personaKey: 'stealth', pick: null, theme: null, line: 'Updated', meta: opts.meta || '', undoId: opts.undoId || null });
     return;
   }
 
@@ -3556,7 +3569,8 @@ function triggerCelebration(eventType, opts = {}) {
   const rawLine = pool[Math.floor(Math.random() * pool.length)];
   const line = rawLine.replace(/\{d\}/g, String(opts.days ?? ''));
 
-  showMagicPill({
+  // Defer pillbox canvas/WebGL mount to the next animation frame so the tapped card updates with zero lag
+  scheduleMagicPill({
     personaKey,
     pick,
     theme,
@@ -3572,10 +3586,16 @@ function applyPendingCardMagic() {
   pendingCardMagic = null;
   const el = document.querySelector(`[data-card-id="${cardId}"]`);
   if (!el) return;
-  el.classList.remove('card-magic-flash', cardClass);
-  void el.offsetWidth;
+  const clearCls = () => {
+    el.classList.remove('card-magic-flash', cardClass);
+  };
+  // Clean any leftover highlight classes from rapid re-taps on the same DOM node
+  [...el.classList].forEach(c => {
+    if (c === 'card-magic-flash' || c.startsWith('card-magic-')) el.classList.remove(c);
+  });
   el.classList.add('card-magic-flash', cardClass);
-  setTimeout(() => { el.classList.remove('card-magic-flash', cardClass); }, 980);
+  el.addEventListener('animationend', clearCls, { once: true });
+  setTimeout(clearCls, 620);
 }
 
 window.addEventListener('resize', () => {
@@ -3775,7 +3795,128 @@ function rateTopic(subId, chId, topId, diff, opts = {}) {
     cardId: `topic_${top.id}`
   });
 
-  render();
+  if (!patchAfterTopicRate(sub, ch, top)) {
+    render();
+  }
+}
+
+function renderTodayTopicRowHtml(sub, ch, top, today) {
+  const ret = getTopicRetention(top, today);
+  const pF = computeFsrsNext(sub, top, 'Forgot', today, false).days;
+  const pH = computeFsrsNext(sub, top, 'Hard', today, false).days;
+  const pM = computeFsrsNext(sub, top, 'Medium', today, false).days;
+  const pE = computeFsrsNext(sub, top, 'Easy', today, false).days;
+  return `
+        <div class="topic-row" data-card-id="topic_${top.id}" style="margin-bottom:8px;">
+          <div style="min-width:0; flex:1;">
+            <div class="flex-row" style="gap:6px; margin-bottom:3px;">
+              <span class="badge badge-muted">${esc(sub.short)}</span>
+              ${sub.lane === 'Keep-Alive' ? `<span class="badge badge-violet">Keep-Alive</span>` : ''}
+              ${top.isPyq ? `<span class="badge badge-emerald">Prof PYQ &middot; ${fmtPaper(top.paper)}</span>` : ''}
+              ${top.isNeetPyq ? `<span class="badge badge-violet">NEET PYQ</span>` : ''}
+              ${top.redFlags.length >= 2 ? `<span class="badge badge-rose">Repeat Offender (${top.redFlags.length}x)</span>` : ''}
+              <span class="badge badge-muted">${fmtRev(top.revisions)}</span>
+              ${ret !== null ? `<span class="badge ${ret >= 85 ? 'badge-teal' : ret >= 70 ? 'badge-amber' : 'badge-rose'}" title="FSRS Predicted Recall">Recall ${ret}%</span>` : ''}
+            </div>
+            <div class="fw-600" style="font-size:14px;">${esc(top.title)}</div>
+            <div class="soft" style="font-size:11.5px;">${esc(ch.name)}${top.parentNote ? ` &middot; &#8627; ${esc(top.parentNote)}` : ''}${top.nextReview ? ` &middot; Due ${fmtShortDate(top.nextReview)}` : ' &middot; Unstarted'}</div>
+          </div>
+          <div class="flex-row" style="gap:5px;">
+            <button class="btn btn-forgot-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Forgot')">Forgot (${pF}d)</button>
+            <button class="btn btn-rose-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Hard')">Hard (${pH}d)</button>
+            <button class="btn btn-amber-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Medium')">Med (${pM}d)</button>
+            <button class="btn btn-emerald-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Easy')">Easy (${pE}d)</button>
+            <button class="icon-btn" style="width:28px;height:28px;" title="Edit Topic / Rollback" onclick="openEditTopicModal('${sub.id}','${ch.id}','${top.id}')">${ICONS.edit}</button>
+            <button class="icon-btn" style="width:28px;height:28px;" title="Red Flag MCQ Topic" onclick="openRedFlagModal('${sub.id}','${ch.id}','${top.id}')">${ICONS.flag}</button>
+          </div>
+        </div>
+      `;
+}
+
+function renderSubjectTopicRowHtml(sub, ch, t, today) {
+  const ret = getTopicRetention(t, today);
+  const pF = computeFsrsNext(sub, t, 'Forgot', today, false).days;
+  const pH = computeFsrsNext(sub, t, 'Hard', today, false).days;
+  const pM = computeFsrsNext(sub, t, 'Medium', today, false).days;
+  const pE = computeFsrsNext(sub, t, 'Easy', today, false).days;
+  return `
+            <div class="topic-row" data-card-id="topic_${t.id}">
+              <div style="flex:1; min-width:0;">
+                <div class="fw-600" style="font-size:14px;">${esc(t.title)}</div>
+                ${t.parentNote ? `<div class="soft" style="font-size:11.5px; margin-top:2px;">&#8627; Subtopic of: ${esc(t.parentNote)}</div>` : ''}
+                <div class="flex-row mt-1" style="gap:5px;">
+                  <span class="badge ${t.revisions > 0 ? 'badge-primary' : 'badge-muted'}">${fmtRev(t.revisions)}${t.lastDiff ? ' &middot; ' + t.lastDiff : ''}</span>
+                  ${ret !== null ? `<span class="badge ${ret >= 85 ? 'badge-teal' : ret >= 70 ? 'badge-amber' : 'badge-rose'}">Recall ${ret}%</span>` : ''}
+                  ${t.nextReview ? `<span class="soft" style="font-size:11px;">Next: ${fmtShortDate(t.nextReview)}</span>` : ''}
+                  <button class="badge ${t.isPyq ? 'badge-emerald' : 'badge-muted'}" title="Toggle University Prof PYQ" onclick="toggleTopicPyq('${sub.id}','${ch.id}','${t.id}')">${t.isPyq ? 'Prof PYQ' : '+ Prof PYQ'}</button>
+                  <button class="badge ${t.isNeetPyq ? 'badge-violet' : 'badge-muted'}" title="Toggle NEET PG / INI-CET PYQ" onclick="toggleTopicNeetPyq('${sub.id}','${ch.id}','${t.id}')">${t.isNeetPyq ? 'NEET PYQ' : '+ NEET PYQ'}</button>
+                  ${t.isPyq ? `<button class="badge badge-teal" title="Tap to switch Paper 1 / Paper 2" onclick="cycleTopicPaper('${sub.id}','${ch.id}','${t.id}')">${fmtPaper(t.paper)}</button>` : ''}
+                  ${t.isPyq ? `<button class="badge ${t.highYield ? 'badge-amber' : 'badge-muted'}" onclick="toggleTopicHY('${sub.id}','${ch.id}','${t.id}')">${t.highYield ? 'High-Yield' : 'Std'}</button>` : ''}
+                  ${t.redFlags.length >= 2 ? `<span class="badge badge-rose">Repeat Offender (${t.redFlags.length}x)</span>` : t.redFlags.length === 1 ? `<span class="badge badge-rose">1 Flag</span>` : ''}
+                </div>
+              </div>
+              <div class="flex-row" style="gap:4px;">
+                <button class="btn btn-forgot-soft btn-xs" title="Forgot (${pF}d)" onclick="rateTopic('${sub.id}','${ch.id}','${t.id}','Forgot')">Forgot</button>
+                <button class="btn btn-rose-soft btn-xs" title="Hard (${pH}d)" onclick="rateTopic('${sub.id}','${ch.id}','${t.id}','Hard')">Hard</button>
+                <button class="btn btn-amber-soft btn-xs" title="Medium (${pM}d)" onclick="rateTopic('${sub.id}','${ch.id}','${t.id}','Medium')">Med</button>
+                <button class="btn btn-emerald-soft btn-xs" title="Easy (${pE}d)" onclick="rateTopic('${sub.id}','${ch.id}','${t.id}','Easy')">Easy</button>
+                <button class="icon-btn" style="width:28px;height:28px;" title="Edit Topic & Manual -1 Rollback" onclick="openEditTopicModal('${sub.id}','${ch.id}','${t.id}')">${ICONS.edit}</button>
+                <button class="icon-btn" style="width:28px;height:28px; color:${t.volatile ? 'var(--amber)' : 'var(--text-soft)'};" title="Volatile Star (Last 48h)" onclick="toggleTopicVolatile('${sub.id}','${ch.id}','${t.id}')">${t.volatile ? ICONS.starFilled : ICONS.star}</button>
+                <button class="icon-btn" style="width:28px;height:28px; color:${t.redFlags.length ? 'var(--rose)' : 'var(--text-soft)'};" title="Red Flag Wrong MCQ" onclick="openRedFlagModal('${sub.id}','${ch.id}','${t.id}')">${ICONS.flag}</button>
+              </div>
+            </div>
+          `;
+}
+
+function patchAfterTopicRate(sub, ch, top) {
+  const today = toDateStr();
+  // Case 1: Syllabus -> Subject Detail view (replace only the tapped row + header % summary)
+  if (ui.tab === 'syllabus' && ui.selectedSubjectId === sub.id) {
+    const rowEl = document.querySelector(`[data-card-id="topic_${top.id}"]`);
+    if (!rowEl) return false;
+    rowEl.outerHTML = renderSubjectTopicRowHtml(sub, ch, top, today);
+    const hdr = document.getElementById('subject-header-stats');
+    if (hdr) {
+      const st = getSubjectStats(sub);
+      hdr.textContent = `${sub.prof} · ${sub.lane} · Full ${st.fullPct}% | Prof PYQ ${st.pyqPct}%`;
+    }
+    applyPendingCardMagic();
+    return true;
+  }
+
+  // Case 2: Today view -> Due Revisions Queue (update only header counter + queue list/row)
+  if (ui.tab === 'today') {
+    const listEl = document.getElementById('today-due-list');
+    if (!listEl) return false;
+    const log = getTodayLog();
+    const revEl = document.getElementById('today-rev-count');
+    const pyqEl = document.getElementById('today-pyq-count');
+    if (revEl) revEl.textContent = log.revisionsDone || 0;
+    if (pyqEl) pyqEl.textContent = log.pyqsDone || 0;
+
+    const due = getDueRevisions();
+    const dueBadge = document.getElementById('today-due-badge');
+    const lowBadge = document.getElementById('today-low-energy-badge');
+    if (dueBadge) dueBadge.textContent = `${due.totalDue} due`;
+    if (lowBadge) lowBadge.style.display = due.cappedByLowEnergy ? '' : 'none';
+
+    const existingIds = [...listEl.querySelectorAll('[data-card-id]')].map(n => n.getAttribute('data-card-id'));
+    const nextIds = due.items.map(x => `topic_${x.top.id}`);
+    const sameOrder = existingIds.length === nextIds.length && existingIds.every((id, i) => id === nextIds[i]);
+
+    if (sameOrder) {
+      const rowEl = listEl.querySelector(`[data-card-id="topic_${top.id}"]`);
+      if (rowEl) rowEl.outerHTML = renderTodayTopicRowHtml(sub, ch, top, today);
+    } else {
+      listEl.innerHTML = due.items.length
+        ? due.items.map(x => renderTodayTopicRowHtml(x.sub, x.ch, x.top, today)).join('')
+        : `<div style="text-align:center; padding:18px 8px;" class="muted">Queue cleared for today. Great calm consistency!</div>`;
+    }
+    applyPendingCardMagic();
+    return true;
+  }
+
+  return false;
 }
 
 function toggleTopicNeetPyq(subId, chId, topId) {
@@ -3927,7 +4068,7 @@ function render() {
   else if (ui.tab === 'syllabus') el.innerHTML = renderSyllabusView();
   else if (ui.tab === 'exams') el.innerHTML = renderExamsView();
   else if (ui.tab === 'insights') el.innerHTML = renderInsightsView();
-  requestAnimationFrame(applyPendingCardMagic);
+  applyPendingCardMagic();
 }
 
 /* ============================================================================
@@ -3956,7 +4097,7 @@ function renderTodayView() {
     <div class="flex-between" style="flex-wrap:wrap;">
       <div>
         <h1 style="font-size:21px; font-weight:800; letter-spacing:-0.02em;">Today Command Centre</h1>
-        <p class="muted" style="font-size:13px;">${esc(dateLabel)} &middot; <span class="fw-600">${log.revisionsDone || 0}</span> revisions &middot; <span class="fw-600">${log.pyqsDone || 0}</span> PYQs cleared today</p>
+        <p class="muted" style="font-size:13px;">${esc(dateLabel)} &middot; <span class="fw-600" id="today-rev-count">${log.revisionsDone || 0}</span> revisions &middot; <span class="fw-600" id="today-pyq-count">${log.pyqsDone || 0}</span> PYQs cleared today</p>
       </div>
       <div class="flex-row">
         <button class="btn btn-amber-soft btn-sm" onclick="openFreezeBreaker()">${ICONS.bolt} I'm Stuck</button>
@@ -4015,7 +4156,7 @@ function renderTodayView() {
         <div style="margin-bottom:14px;">
           <div class="flex-between" style="margin-bottom:6px;">
             <span class="label" style="margin:0;">Sleep Duration</span>
-            <span class="fw-700" style="color:${sleepVal < 6 ? 'var(--rose)' : 'var(--primary)'}; font-size:15px;">${sleepVal.toFixed(1)} hrs ${sleepVal < 6 ? '(Short)' : ''}</span>
+            <span id="sleep-val-label" class="fw-700" style="color:${sleepVal < 6 ? 'var(--rose)' : 'var(--primary)'}; font-size:15px;">${sleepVal.toFixed(1)} hrs ${sleepVal < 6 ? '(Short)' : ''}</span>
           </div>
           <input type="range" min="3" max="12" step="0.5" value="${sleepVal}" oninput="updateSleepSlider(this.value)">
           <div class="flex-between soft" style="font-size:11px; margin-top:3px;">
@@ -4063,8 +4204,8 @@ function renderTodayView() {
         <div>
           <div class="card-title">
             Due Revisions Queue
-            <span class="badge badge-primary">${due.totalDue} due</span>
-            ${due.cappedByLowEnergy ? `<span class="badge badge-amber">Lightened to top 3 (Low Energy)</span>` : ''}
+            <span class="badge badge-primary" id="today-due-badge">${due.totalDue} due</span>
+            <span class="badge badge-amber" id="today-low-energy-badge" style="${due.cappedByLowEnergy ? '' : 'display:none;'}">Lightened to top 3 (Low Energy)</span>
           </div>
           <div class="card-sub">Prioritizes Repeat Offenders, Hard topics, 3rd Prof Primary &amp; 2nd Prof Keep-Alive</div>
         </div>
@@ -4074,41 +4215,13 @@ function renderTodayView() {
         </label>
       </div>
 
-      ${due.items.length ? due.items.map(({ sub, ch, top }) => {
-        const ret = getTopicRetention(top, today);
-        const pF = computeFsrsNext(sub, top, 'Forgot', today, false).days;
-        const pH = computeFsrsNext(sub, top, 'Hard', today, false).days;
-        const pM = computeFsrsNext(sub, top, 'Medium', today, false).days;
-        const pE = computeFsrsNext(sub, top, 'Easy', today, false).days;
-        return `
-        <div class="topic-row" data-card-id="topic_${top.id}" style="margin-bottom:8px;">
-          <div style="min-width:0; flex:1;">
-            <div class="flex-row" style="gap:6px; margin-bottom:3px;">
-              <span class="badge badge-muted">${esc(sub.short)}</span>
-              ${sub.lane === 'Keep-Alive' ? `<span class="badge badge-violet">Keep-Alive</span>` : ''}
-              ${top.isPyq ? `<span class="badge badge-emerald">Prof PYQ &middot; ${fmtPaper(top.paper)}</span>` : ''}
-              ${top.isNeetPyq ? `<span class="badge badge-violet">NEET PYQ</span>` : ''}
-              ${top.redFlags.length >= 2 ? `<span class="badge badge-rose">Repeat Offender (${top.redFlags.length}x)</span>` : ''}
-              <span class="badge badge-muted">${fmtRev(top.revisions)}</span>
-              ${ret !== null ? `<span class="badge ${ret >= 85 ? 'badge-teal' : ret >= 70 ? 'badge-amber' : 'badge-rose'}" title="FSRS Predicted Recall">Recall ${ret}%</span>` : ''}
-            </div>
-            <div class="fw-600" style="font-size:14px;">${esc(top.title)}</div>
-            <div class="soft" style="font-size:11.5px;">${esc(ch.name)}${top.parentNote ? ` &middot; &#8627; ${esc(top.parentNote)}` : ''}${top.nextReview ? ` &middot; Due ${fmtShortDate(top.nextReview)}` : ' &middot; Unstarted'}</div>
-          </div>
-          <div class="flex-row" style="gap:5px;">
-            <button class="btn btn-forgot-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Forgot')">Forgot (${pF}d)</button>
-            <button class="btn btn-rose-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Hard')">Hard (${pH}d)</button>
-            <button class="btn btn-amber-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Medium')">Med (${pM}d)</button>
-            <button class="btn btn-emerald-soft btn-xs" onclick="rateTopic('${sub.id}','${ch.id}','${top.id}','Easy')">Easy (${pE}d)</button>
-            <button class="icon-btn" style="width:28px;height:28px;" title="Edit Topic / Rollback" onclick="openEditTopicModal('${sub.id}','${ch.id}','${top.id}')">${ICONS.edit}</button>
-            <button class="icon-btn" style="width:28px;height:28px;" title="Red Flag MCQ Topic" onclick="openRedFlagModal('${sub.id}','${ch.id}','${top.id}')">${ICONS.flag}</button>
-          </div>
-        </div>
-      `; }).join('') : `
+      <div id="today-due-list">
+      ${due.items.length ? due.items.map(({ sub, ch, top }) => renderTodayTopicRowHtml(sub, ch, top, today)).join('') : `
         <div style="text-align:center; padding:18px 8px;" class="muted">
           Queue cleared for today. Great calm consistency!
         </div>
       `}
+      </div>
     </div>
 
     <!-- 1 + 2 Personal Growth Habits + Resource Parking Lot -->
@@ -4213,9 +4326,14 @@ function renderTodayView() {
 
 function updateSleepSlider(val) {
   const log = getTodayLog();
-  log.sleep = parseFloat(val);
+  const num = parseFloat(val);
+  log.sleep = num;
   saveState();
-  render();
+  const lbl = document.getElementById('sleep-val-label');
+  if (lbl) {
+    lbl.textContent = `${num.toFixed(1)} hrs ${num < 6 ? '(Short)' : ''}`.trim();
+    lbl.style.color = num < 6 ? 'var(--rose)' : 'var(--primary)';
+  }
 }
 function setMorningEnergy(energy) {
   const log = getTodayLog();
@@ -4246,7 +4364,19 @@ function toggleStarterTask(id) {
     const undoId = setUndoAction('Starter task', () => { t.done = prev; });
     triggerCelebration('standard', { days: 1, meta: `Starter done: ${t.text.slice(0, 28)}`, undoId, cardId: `starter_${t.id}` });
   }
-  render();
+  const el = document.querySelector(`[data-card-id="starter_${t.id}"]`);
+  if (el) {
+    el.outerHTML = `
+      <div class="list-item" data-card-id="starter_${t.id}" onclick="toggleStarterTask('${t.id}')" style="cursor:pointer;">
+        <div class="flex-row" style="flex:1; min-width:0; flex-wrap:nowrap;">
+          <div class="check-circle ${t.done ? 'checked' : ''}">${t.done ? ICONS.check : ''}</div>
+          <span style="${t.done ? 'text-decoration:line-through; color:var(--text-soft);' : 'font-weight:500;'}">${esc(t.text)}</span>
+        </div>
+      </div>`;
+    applyPendingCardMagic();
+  } else {
+    render();
+  }
 }
 function toggleDailyHabit(key) {
   const log = getTodayLog();
@@ -4258,7 +4388,33 @@ function toggleDailyHabit(key) {
     const undoId = setUndoAction(label, () => { getTodayLog()[key] = prev; });
     checkAllHabitsCelebration(`habit_${key}`, label, undoId);
   }
-  render();
+  const el = document.querySelector(`[data-card-id="habit_${key}"]`);
+  if (el && key === 'memoryDone') {
+    el.outerHTML = `
+      <div class="list-item" data-card-id="habit_memoryDone" onclick="toggleDailyHabit('memoryDone')" style="cursor:pointer;">
+        <div class="flex-row" style="flex-wrap:nowrap;">
+          <div class="check-circle ${log.memoryDone ? 'checked' : ''}">${log.memoryDone ? ICONS.check : ''}</div>
+          <div>
+            <div class="fw-600" style="${log.memoryDone ? 'text-decoration:line-through;color:var(--text-soft);' : ''}">Memory Training (20 min/day)</div>
+            <div class="soft" style="font-size:11.5px;">1-tap daily checkoff</div>
+          </div>
+        </div>
+        <span class="badge ${log.memoryDone ? 'badge-emerald' : 'badge-muted'}">${log.memoryDone ? 'Done' : '20m'}</span>
+      </div>`;
+    applyPendingCardMagic();
+  } else if (el && key === 'customHabitDone') {
+    el.outerHTML = `
+      <div class="list-item" data-card-id="habit_customHabitDone">
+        <div class="flex-row" style="flex:1; min-width:0; flex-wrap:nowrap; cursor:pointer;" onclick="toggleDailyHabit('customHabitDone')">
+          <div class="check-circle ${log.customHabitDone ? 'checked' : ''}">${log.customHabitDone ? ICONS.check : ''}</div>
+          <span class="fw-600" style="${log.customHabitDone ? 'text-decoration:line-through;color:var(--text-soft);' : ''}">${esc(state.customHabit.title)}</span>
+        </div>
+        <button class="btn btn-tonal btn-xs" onclick="openCustomHabitModal()">Edit</button>
+      </div>`;
+    applyPendingCardMagic();
+  } else {
+    render();
+  }
 }
 function completeBookDailyGoal() {
   const log = getTodayLog();
@@ -4490,39 +4646,7 @@ function renderSubjectDetailView(subId) {
           <button class="btn btn-tonal btn-xs" onclick="openAddChapterTopicModal('${sub.id}','${ch.id}')">+ Prof Topic / Subtopic</button>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px;">
-          ${visibleTopics.map(t => {
-            const ret = getTopicRetention(t, today);
-            const pF = computeFsrsNext(sub, t, 'Forgot', today, false).days;
-            const pH = computeFsrsNext(sub, t, 'Hard', today, false).days;
-            const pM = computeFsrsNext(sub, t, 'Medium', today, false).days;
-            const pE = computeFsrsNext(sub, t, 'Easy', today, false).days;
-            return `
-            <div class="topic-row" data-card-id="topic_${t.id}">
-              <div style="flex:1; min-width:0;">
-                <div class="fw-600" style="font-size:14px;">${esc(t.title)}</div>
-                ${t.parentNote ? `<div class="soft" style="font-size:11.5px; margin-top:2px;">&#8627; Subtopic of: ${esc(t.parentNote)}</div>` : ''}
-                <div class="flex-row mt-1" style="gap:5px;">
-                  <span class="badge ${t.revisions > 0 ? 'badge-primary' : 'badge-muted'}">${fmtRev(t.revisions)}${t.lastDiff ? ' &middot; ' + t.lastDiff : ''}</span>
-                  ${ret !== null ? `<span class="badge ${ret >= 85 ? 'badge-teal' : ret >= 70 ? 'badge-amber' : 'badge-rose'}">Recall ${ret}%</span>` : ''}
-                  ${t.nextReview ? `<span class="soft" style="font-size:11px;">Next: ${fmtShortDate(t.nextReview)}</span>` : ''}
-                  <button class="badge ${t.isPyq ? 'badge-emerald' : 'badge-muted'}" title="Toggle University Prof PYQ" onclick="toggleTopicPyq('${sub.id}','${ch.id}','${t.id}')">${t.isPyq ? 'Prof PYQ' : '+ Prof PYQ'}</button>
-                  <button class="badge ${t.isNeetPyq ? 'badge-violet' : 'badge-muted'}" title="Toggle NEET PG / INI-CET PYQ" onclick="toggleTopicNeetPyq('${sub.id}','${ch.id}','${t.id}')">${t.isNeetPyq ? 'NEET PYQ' : '+ NEET PYQ'}</button>
-                  ${t.isPyq ? `<button class="badge badge-teal" title="Tap to switch Paper 1 / Paper 2" onclick="cycleTopicPaper('${sub.id}','${ch.id}','${t.id}')">${fmtPaper(t.paper)}</button>` : ''}
-                  ${t.isPyq ? `<button class="badge ${t.highYield ? 'badge-amber' : 'badge-muted'}" onclick="toggleTopicHY('${sub.id}','${ch.id}','${t.id}')">${t.highYield ? 'High-Yield' : 'Std'}</button>` : ''}
-                  ${t.redFlags.length >= 2 ? `<span class="badge badge-rose">Repeat Offender (${t.redFlags.length}x)</span>` : t.redFlags.length === 1 ? `<span class="badge badge-rose">1 Flag</span>` : ''}
-                </div>
-              </div>
-              <div class="flex-row" style="gap:4px;">
-                <button class="btn btn-forgot-soft btn-xs" title="Forgot (${pF}d)" onclick="rateTopic('${sub.id}','${ch.id}','${t.id}','Forgot')">Forgot</button>
-                <button class="btn btn-rose-soft btn-xs" title="Hard (${pH}d)" onclick="rateTopic('${sub.id}','${ch.id}','${t.id}','Hard')">Hard</button>
-                <button class="btn btn-amber-soft btn-xs" title="Medium (${pM}d)" onclick="rateTopic('${sub.id}','${ch.id}','${t.id}','Medium')">Med</button>
-                <button class="btn btn-emerald-soft btn-xs" title="Easy (${pE}d)" onclick="rateTopic('${sub.id}','${ch.id}','${t.id}','Easy')">Easy</button>
-                <button class="icon-btn" style="width:28px;height:28px;" title="Edit Topic & Manual -1 Rollback" onclick="openEditTopicModal('${sub.id}','${ch.id}','${t.id}')">${ICONS.edit}</button>
-                <button class="icon-btn" style="width:28px;height:28px; color:${t.volatile ? 'var(--amber)' : 'var(--text-soft)'};" title="Volatile Star (Last 48h)" onclick="toggleTopicVolatile('${sub.id}','${ch.id}','${t.id}')">${t.volatile ? ICONS.starFilled : ICONS.star}</button>
-                <button class="icon-btn" style="width:28px;height:28px; color:${t.redFlags.length ? 'var(--rose)' : 'var(--text-soft)'};" title="Red Flag Wrong MCQ" onclick="openRedFlagModal('${sub.id}','${ch.id}','${t.id}')">${ICONS.flag}</button>
-              </div>
-            </div>
-          `; }).join('')}
+          ${visibleTopics.map(t => renderSubjectTopicRowHtml(sub, ch, t, today)).join('')}
         </div>
       </div>
     `;
@@ -4534,7 +4658,7 @@ function renderSubjectDetailView(subId) {
         <button class="btn btn-tonal btn-sm" onclick="ui.selectedSubjectId=null; saveUiState(); render();">${ICONS.back} Back</button>
         <div>
           <h1 style="font-size:19px; font-weight:800;">${esc(sub.name)}</h1>
-          <div class="muted" style="font-size:12px;">${esc(sub.prof)} &middot; ${esc(sub.lane)} &middot; Full ${st.fullPct}% | Prof PYQ ${st.pyqPct}%</div>
+          <div id="subject-header-stats" class="muted" style="font-size:12px;">${esc(sub.prof)} &middot; ${esc(sub.lane)} &middot; Full ${st.fullPct}% | Prof PYQ ${st.pyqPct}%</div>
         </div>
       </div>
       <div class="flex-row">
@@ -6131,7 +6255,7 @@ function mountArcReactorCanvas(canvas, mode = 'active') {
   spawnArcs(mode === 'unibeam' ? 5 : 3);
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     const rect = canvas.getBoundingClientRect();
     cw = Math.max(48, rect.width || getActivePillProfile().iconSize);
     ch = Math.max(48, rect.height || getActivePillProfile().iconSize);
@@ -6499,7 +6623,7 @@ function mountJarvisCoreV3Canvas(canvas, mode = 'hud') {
   let tAcc = 0, lastNow = null;
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     const rect = canvas.getBoundingClientRect();
     cw = Math.max(48, rect.width || getActivePillProfile().iconSize);
     ch = Math.max(48, rect.height || getActivePillProfile().iconSize);
@@ -7563,7 +7687,7 @@ function mountWandaHex(container, mode = 'barrier') {
   let autoWaveTimer = mode === 'breach' ? 1.0 : 2.6;
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     const rect = canvas.getBoundingClientRect();
     const prof = getActivePillProfile();
     cw = Math.max(48, rect.width || prof.iconSize);
@@ -8476,7 +8600,7 @@ function mountCloakOfLevitation(container, mode = 'hover') {
   let energy = mode === 'surge' ? 1.12 : (mode === 'still' ? 0.35 : 0.80);
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     const rect = canvas.getBoundingClientRect();
     const prof = getActivePillProfile();
     cw = Math.max(48, rect.width || prof.iconSize);
