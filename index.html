@@ -549,11 +549,14 @@ if ('serviceWorker' in navigator) {
     justify-content: space-between;
     padding: 16px 20px;
     border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
   }
   .modal-body {
     padding: 18px 20px;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     flex: 1;
+    min-height: 0;
   }
   .modal-foot {
     padding: 13px 20px;
@@ -561,6 +564,7 @@ if ('serviceWorker' in navigator) {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+    flex-shrink: 0;
   }
 
   /* Freeze-Breaker Calm Overlay */
@@ -1053,9 +1057,11 @@ if ('serviceWorker' in navigator) {
     border: 1px solid var(--border);
     border-radius: 13px;
     background: var(--surface-2);
-    overflow: hidden;
   }
   .syl-picker-toolbar {
+    position: sticky;
+    top: -18px;
+    z-index: 5;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1064,27 +1070,28 @@ if ('serviceWorker' in navigator) {
     padding: 10px 12px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
+    border-radius: 12px 12px 0 0;
   }
   .syl-picker-body {
-    max-height: 290px;
-    overflow-y: auto;
+    display: block;
     padding: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    border-radius: 0 0 12px 12px;
   }
   .syl-sub-box {
+    display: block;
+    flex-shrink: 0;
     border: 1px solid var(--border);
     border-radius: 11px;
     background: var(--surface);
     overflow: hidden;
   }
+  .syl-sub-box + .syl-sub-box { margin-top: 8px; }
   .syl-sub-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 9px 10px;
     background: var(--surface-2);
     border-bottom: 1px solid var(--border);
   }
@@ -1097,7 +1104,7 @@ if ('serviceWorker' in navigator) {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 7px 10px;
+    padding: 8px 10px;
   }
   .syl-ch-label {
     display: flex;
@@ -1111,14 +1118,14 @@ if ('serviceWorker' in navigator) {
   }
   .syl-ch-label input[type="checkbox"],
   .syl-top-row input[type="checkbox"] {
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     accent-color: var(--primary);
     flex-shrink: 0;
     cursor: pointer;
   }
   .syl-ch-topics {
-    padding: 4px 10px 8px 32px;
+    padding: 6px 10px 9px 32px;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -1128,17 +1135,20 @@ if ('serviceWorker' in navigator) {
   .syl-top-row {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     font-size: 12px;
     color: var(--text);
     cursor: pointer;
-    padding: 3px 4px;
+    padding: 4px 6px;
     border-radius: 7px;
   }
   .syl-top-row:hover { background: var(--surface); }
   .syl-expand-btn {
-    padding: 3px 8px;
-    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 8px;
     font-size: 11px;
     font-weight: 600;
     color: var(--text-muted);
@@ -1147,6 +1157,12 @@ if ('serviceWorker' in navigator) {
     white-space: nowrap;
   }
   .syl-expand-btn:hover { color: var(--text); background: var(--surface-3); }
+  .syl-chev {
+    display: inline-block;
+    transition: transform 0.16s ease;
+    flex-shrink: 0;
+  }
+  .syl-chev.open { transform: rotate(180deg); }
 
   @keyframes pillEnter {
     from { opacity: 0; transform: translateY(-20px) scale(0.95); }
@@ -5914,15 +5930,9 @@ function openExamModal(examId = null) {
     });
   });
 
-  // Keep multi-subject picker tidy: collapse unselected subjects when editing, or all when >1 subject checked on new exam
+  // Keep multi-subject picker tidy: start subjects collapsed when >1 subject selected so each opens cleanly on tap
   if (examDraft.subjectIds.size > 1) {
-    state.subjects.forEach(sub => {
-      if (!examDraft.subjectIds.has(sub.id)) return;
-      const hasSel = sub.chapters.some(ch =>
-        examDraft.selectedEmptyChIds.has(ch.id) || ch.topics.some(t => examDraft.selectedTopicIds.has(t.id))
-      );
-      if (!ex || !hasSel) examDraft.collapsedSubIds.add(sub.id);
-    });
+    examDraft.subjectIds.forEach(sid => examDraft.collapsedSubIds.add(sid));
   }
   const body = `
     <div class="grid-2" style="gap:10px;">
@@ -5935,7 +5945,7 @@ function openExamModal(examId = null) {
     </div>
     <div class="field">
       <label class="label">Included Subjects</label>
-      <div class="chip-row" style="max-height:110px; overflow-y:auto;">
+      <div class="chip-row" style="max-height:150px; overflow-y:auto;">
         ${state.subjects.map(s => `<label class="chip"><input type="checkbox" class="ex-sub-cb" value="${s.id}" ${examDraft.subjectIds.has(s.id) ? 'checked' : ''} onchange="toggleExamDraftSubject('${s.id}', this.checked)" style="margin-right:4px;">${esc(s.short)}</label>`).join('')}
       </div>
     </div>
@@ -6072,8 +6082,9 @@ function renderExamSyllabusPicker(searchOnly = false) {
   const wrap = document.getElementById('ex-syllabus-picker-wrap');
   if (!wrap) return;
 
-  const prevBody = document.getElementById('ex-syl-picker-body');
-  const savedScroll = prevBody ? prevBody.scrollTop : 0;
+  const modalBodyEl = document.getElementById('modal-body');
+  const savedScroll = modalBodyEl ? modalBodyEl.scrollTop : 0;
+  const chevSvg = (open) => `<svg class="syl-chev ${open ? 'open' : ''}" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
 
   const chosenSubs = state.subjects.filter(s => examDraft.subjectIds.has(s.id));
   if (!chosenSubs.length) {
@@ -6161,7 +6172,7 @@ function renderExamSyllabusPicker(searchOnly = false) {
             </label>
             <div class="flex-row" style="gap:5px; flex-wrap:nowrap;">
               <span class="badge ${chSelected > 0 ? 'badge-primary' : 'badge-muted'}" style="font-size:10.5px;">${chSelected}/${chTotal}</span>
-              ${chTotal > 0 ? `<button type="button" class="syl-expand-btn" onclick="toggleExamDraftChExpand('${ch.id}')">${isExpanded ? 'Hide ▴' : 'Topics ▾'}</button>` : ''}
+              ${chTotal > 0 ? `<button type="button" class="syl-expand-btn" onclick="toggleExamDraftChExpand('${ch.id}')"><span>${isExpanded ? 'Hide' : 'Topics'}</span>${chevSvg(isExpanded)}</button>` : ''}
             </div>
           </div>
           ${isExpanded && topicsToShow.length ? `
@@ -6193,7 +6204,7 @@ function renderExamSyllabusPicker(searchOnly = false) {
           <div class="flex-row" style="gap:4px;">
             <button type="button" class="btn btn-tonal btn-xs" style="padding:2px 7px; font-size:11px;" onclick="examDraftSelectSubject('${sub.id}', true)">All</button>
             <button type="button" class="btn btn-tonal btn-xs" style="padding:2px 7px; font-size:11px;" onclick="examDraftSelectSubject('${sub.id}', false)">None</button>
-            <button type="button" class="syl-expand-btn" onclick="toggleExamDraftSubCollapse('${sub.id}')">${collapsed ? '▾' : '▴'}</button>
+            <button type="button" class="syl-expand-btn" onclick="toggleExamDraftSubCollapse('${sub.id}')" aria-label="${collapsed ? 'Expand subject' : 'Collapse subject'}">${chevSvg(!collapsed)}</button>
           </div>
         </div>
         <div class="syl-sub-chapters">${chRows.join('')}</div>
@@ -6211,7 +6222,6 @@ function renderExamSyllabusPicker(searchOnly = false) {
     existingBody.innerHTML = bodyContent;
     existingBadge.textContent = countLabel;
     existingBadge.className = `badge ${effectiveSel > 0 ? 'badge-primary' : 'badge-amber'}`;
-    if (!searchOnly) existingBody.scrollTop = savedScroll;
   } else {
     wrap.innerHTML = `
       <div class="syl-picker">
@@ -6226,8 +6236,9 @@ function renderExamSyllabusPicker(searchOnly = false) {
         <div class="syl-picker-body" id="ex-syl-picker-body">${bodyContent}</div>
       </div>
     `;
-    const newBody = document.getElementById('ex-syl-picker-body');
-    if (newBody && !searchOnly) newBody.scrollTop = savedScroll;
+  }
+  if (modalBodyEl && !searchOnly) {
+    modalBodyEl.scrollTop = savedScroll;
   }
 
   // Apply indeterminate state for partially selected chapters
